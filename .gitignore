@@ -1,0 +1,14 @@
+# Only program source and documentation belong in this repository.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/Start.cmd
+!/main.py
+!/intake.py
+!/classify.py
+!/members.py
+!/public_cover.py
+!/wardrobe.html
+!/tests/
+!/tests/test_*.py
