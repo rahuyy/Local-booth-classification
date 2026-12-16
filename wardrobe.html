@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>BOOTH 옷장</title>
+<style>
+*{box-sizing:border-box} :root{--paper:#f7f8fc;--ink:#202337;--line:#e2e5ef;--muted:#636b82;--accent:#6542dc;--light:#efeaff;--soft:#f7f5fe;--side:220px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 "Segoe UI","Malgun Gothic",sans-serif;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button,select,summary{cursor:pointer}button,select,input,textarea{background:white;border:1px solid var(--line);border-radius:10px}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;font-weight:600;line-height:1.45;transition:background .13s,border-color .13s,color .13s}button:hover{background:var(--soft);border-color:#c9c1e9;color:var(--accent)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b9a0ff;outline-offset:2px}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;flex-shrink:0;vertical-align:middle}
+.flat{background:none;border-color:transparent;color:var(--muted)}.icon{padding:8px;border-color:transparent;background:none;color:var(--muted)}.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover{background:#5331bf;color:white}.meta{color:var(--muted);font-size:12px;letter-spacing:0}.row{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:white;border-bottom:1px solid var(--line);height:78px;display:flex;align-items:center;padding:0 30px 0 0;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;width:var(--side);flex-shrink:0;padding-left:26px;font-weight:800;font-size:21px;letter-spacing:-.055em}.logo{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:linear-gradient(140deg,#8967f9,#542ccd);color:white;transform:rotate(-5deg)}.logo svg{width:26px;height:26px;transform:rotate(5deg)}
+.search{display:flex;gap:13px;align-items:center;border:1px solid #dce0ea;background:var(--paper);border-radius:14px;padding:0 15px;height:46px;flex:1;min-width:0;max-width:820px;margin-right:auto;color:#6b7188}
+.search:focus-within{border-color:#8d75f4;box-shadow:0 0 0 3px var(--light);background:white}.search input{padding:0;border:0;background:none;min-width:0;flex:1;font-size:15px;outline:none;color:var(--ink)}.search input::placeholder{color:#757d94}.search>svg{width:21px;height:21px}.search input::-webkit-search-cancel-button{display:none}kbd{font-size:13px;line-height:22px;width:23px;text-align:center;background:#fff;border-radius:5px;border:1px solid var(--line)}
+aside{position:fixed;top:78px;left:0;width:var(--side);bottom:0;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line);padding:20px 14px 16px;overflow-y:auto;scrollbar-width:thin}
+nav button{width:100%;justify-content:flex-start;gap:11px;color:#535a71;font-weight:500;min-height:38px;border:0;padding:9px 12px;background:transparent;font-size:13.5px;text-align:left;margin-bottom:2px;white-space:nowrap}nav button b{margin-left:auto;font-size:12px;font-weight:500;color:#777f94;font-variant-numeric:tabular-nums}nav button svg{width:17px;height:17px}nav button.active,nav button.active b{color:#5835c6;font-weight:700;background:var(--light)}nav h3{font-size:12px;color:#777f94;border-top:1px solid var(--line);padding:19px 11px 10px;margin:14px 0 0}
+.source{margin-top:auto;padding:20px 10px 0}.source b{display:flex;align-items:center;gap:7px;font-size:12px;color:#515974;margin-bottom:4px}.source span{font-size:11.5px;color:#757d92;line-height:1.6}
+main{margin-left:var(--side);padding:27px 30px 40px;max-width:1840px}h1{font-size:26px;letter-spacing:-.055em;line-height:1.4}.count{font:700 16px/1.5 "Segoe UI",sans-serif;color:var(--accent);background:var(--light);border-radius:8px;padding:2px 9px}
+select{padding:9px 11px;min-width:0;font-size:13px;max-width:100%;height:39px;font-weight:600}#avatar{max-width:205px}.view{background:white;padding:3px;border:1px solid var(--line);border-radius:10px;display:flex;gap:2px}.view button{padding:5px 7px;border-radius:7px}.view .active{color:var(--accent);background:var(--light)}
+#quick{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:20px 0 16px}#quick button{border-radius:24px;font-size:13px;font-weight:500;gap:5px;padding:7px 14px;white-space:nowrap;color:#505872;}#quick button svg{width:16px;height:16px}#quick .all{border-style:dashed;border-color:#afa1dc;color:#5b40bf}#quick .active,#tagList .active{background:#30274c;color:white;border-color:#30274c}#quick button:hover{border-color:var(--accent)}
+#status{margin-bottom:14px;gap:7px;min-height:24px;color:#646e86;font-size:13px}#status .flat{font-size:12px;padding:2px 5px}#status .flat svg{width:14px;height:14px}
+#grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.card{display:flex;flex-direction:column;padding:18px 19px 0;min-width:0;position:relative;border:1px solid #e2e5ef;border-radius:17px;background:white;box-shadow:0 2px 4px #22284e04;transition:box-shadow .2s,border-color .15s}.card:hover,.card:focus-within{border-color:#beb0fb;box-shadow:0 6px 22px #28224b0e}
+.art{width:54px;height:54px;border-radius:15px;flex:none;display:grid;place-items:center;background:var(--tile);color:var(--tone)}
+.art svg{width:38px;height:38px;stroke-width:1.65}.art.large{width:72px;height:72px;border-radius:20px}.art.large svg{width:49px;height:49px}
+.pink{--tile:#ffecf3;--tone:#cc487d}.sky{--tile:#e3efff;--tone:#376bcc}.mint{--tile:#ddf6ef;--tone:#138773}.peach{--tile:#ffeedf;--tone:#c36122}.violet{--tile:#efeaff;--tone:#7351cf}.indigo{--tile:#e6ebfe;--tone:#4b53ad}.coral{--tile:#ffe9e6;--tone:#ce5246}.green{--tile:#e9f4da;--tone:#62952d}
+.cardtop{display:flex;gap:12px;align-items:center}.product{min-width:0;flex:1}.product button{padding:0;display:block;text-align:left;border:0;background:none;overflow-wrap:anywhere;font-weight:700;font-size:17px;line-height:1.28;letter-spacing:-.025em}.product button:after{position:absolute;content:"";inset:0;border-radius:17px}.product .meta{font-size:12px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heart{position:relative;color:#9097ac;align-self:flex-start;margin:-5px -7px 0 -5px}.heart svg{width:19px;height:19px}.heart.on,.heart:hover{color:#e54c7e;background:#fff2f7}.heart.on svg{fill:currentColor}
+.desc{color:#555e75;font-size:13.5px;line-height:1.65;margin:14px 0 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.3em}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}.pill{font-size:12px;font-weight:600;display:inline-flex;align-items:center;line-height:1.6;color:#59647b;background:#f1f3f8;border:none;padding:3px 9px;border-radius:7px;position:relative}.pill.main{background:var(--tile);color:var(--tone)}.pill:hover{color:var(--accent);background:var(--light)}.base{padding:12px 0;margin-top:16px;display:flex;align-items:center;gap:6px;color:#68718b;font-size:12px;border-top:1px solid #edf0f5;font-variant-numeric:tabular-nums}.base svg{width:15px;height:15px}.base .go{margin-left:auto;display:flex;align-items:center;color:#6b51c0;font-weight:600;font-size:12px}
+#grid.list{grid-template-columns:1fr;gap:7px}.list .card{display:grid;grid-template-columns: minmax(195px,1.2fr) minmax(205px,1.45fr) minmax(142px,.9fr) 125px;align-items:center;padding:13px 18px;gap:14px;border-radius:12px}.list .heart{order:-1;align-self:center;margin:0 -5px 0 -10px}.list .art{width:40px;height:40px;border-radius:10px}.list .art svg{width:28px;height:28px}.list .product button{font-size:14px}.list .desc,.list .base,.list .pills{margin:0}.list .base{border:none;padding:0;justify-content:flex-end}.list .base .go{display:none}.list .desc{font-size:13px;min-height:0}
+#empty{text-align:center;padding:65px 16px;background:#fff;border:1px dashed #c5c9df;border-radius:16px}#empty p{margin:10px 0 20px;color:var(--muted)}footer{margin-top:24px;justify-content:center}
+dialog{color:inherit;background:#fff;padding:0;border:none;box-shadow:0 18px 80px #14163530;border-radius:21px;max-width:min(610px,96vw);width:100%;max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#171a34a1;backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}
+.dhead{display:flex;position:sticky;top:0;z-index:2;background:white;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 23px}.dhead h2{font-size:18px;letter-spacing:-.04em}.inner{padding:22px 24px 26px}
+#detail{margin:0 0 0 auto;max-height:100dvh;height:100dvh;border-radius:18px 0 0 18px;width:min(600px,100vw);max-width:100vw}
+#detail .inner>p{margin:15px 0;line-height:1.7}h2{font-size:23px;line-height:1.32;letter-spacing:-.04em}.inner h3{font-size:15px;margin:22px 0 10px}.inner .row h3{margin:0}.inner .row button{font-size:13px}
+.folderpath{background:#f1eeff;border-radius:12px;padding:13px;margin:18px 0;color:#4e3899}.folderpath code{display:block;font:13px/1.65 Consolas,"Malgun Gothic",monospace;user-select:all;overflow-wrap:anywhere}.folderpath button{white-space:nowrap;flex-shrink:0;color:var(--accent);padding:7px 9px}
+.files{margin-top:13px}.entry{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px}.entry.hit{border-color:#ac99ed;background:#faf9ff}.entry .fn{font-size:14px;font-weight:600;overflow-wrap:anywhere;user-select:all}.entry .meta{margin-top:6px}.entry .icon{margin-right:-5px}.entry details{margin-top:7px;font-size:12px;color:#646c81}.entry summary{color:#6241c6}.entry ul{padding-left:17px;max-height:175px;overflow:auto}.entry li{margin:4px 0}.avtags{gap:5px;display:flex;flex-wrap:wrap}.avtags button{font-size:12px;padding:5px 9px;border-radius:8px;font-weight:500}.avtags .active{color:white;background:var(--accent)}.hint{font-size:12px;line-height:1.65;color:#676e86;margin:10px 0}
+#tagList{max-height:55vh;overflow-y:auto;display:flex;align-content:flex-start;flex-wrap:wrap;gap:7px;margin:14px 0}#tagList button{font-size:13px;border-radius:23px;padding:7px 12px}#tagList small{font-weight:400;opacity:.78}.text,textarea{width:100%;padding:10px 13px;display:block;resize:vertical}form label{display:block;margin-bottom:16px;font-weight:600}form label>*{margin-top:6px;font-weight:400;width:100%}form label small{color:var(--muted)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;max-width:90%;border:0;background:#242038;color:white;box-shadow:0 5px 25px #2222;border-radius:12px;font-size:14px;padding:12px 18px;z-index:20;margin:0 auto;inset:auto auto 22px 50%}.banner{font-size:13px;background:#fff1d5;color:#824100;padding:12px;border-radius:10px;margin-bottom:15px}
+#mobile{display:none}#manage p{font-size:14px;color:#555f76;line-height:1.75}#manage h3:first-child{margin-top:0}#manage button{font-size:13px}#manage .row{margin-top:12px}
+@media(min-width:1550px){#grid:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}main{padding-inline:40px}}
+@media(max-width:1240px){:root{--side:198px}main{padding-inline:21px}header{padding-right:21px;gap:20px}.brand{padding-left:19px}aside{padding-inline:9px}#grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr))}.card{padding:15px 14px 0}.art{width:46px;height:46px}.art svg{width:33px;height:33px}.product button{font-size:16px}.list .card{grid-template-columns:minmax(225px,1.15fr) 1fr 155px}.list .base{display:none}.cardtop{gap:9px}}
+@media(max-width:975px){:root{--side:0px}aside{display:none}#mobile{display:block}.brand{width:auto;font-size:19px}.heading h1{display:none}.heading{flex-wrap:wrap}header{height:68px;gap:15px}main{padding-top:18px}#quick{margin-top:15px}.primary .btntext,.hideSm{display:none}.search{padding-inline:10px}#actions{gap:4px}.list .card{grid-template-columns:minmax(190px,1fr) 1.3fr}.list .pills{display:none}}
+@media(max-width:690px){header{height:auto;display:grid;grid-template-columns:1fr auto;padding:10px 14px 12px;gap:9px 12px}.brand{padding-left:0;font-size:18px;gap:8px}.logo{width:32px;height:32px;border-radius:10px}.logo svg{width:23px;height:23px}.search{grid-row:2;grid-column:1/-1;height:43px;margin:0;width:100%}.search input{font-size:14px}.primary .btntext{display:inline}kbd,#actions .hideSm{display:none}#actions button{padding:7px 9px;font-size:12px}
+main{padding:14px}.heading{gap:9px}.heading>.row{gap:6px}.count{display:none}.heading .tools{flex:1;justify-content:flex-end;flex-wrap:wrap}.tools select,#mobile{height:35px;padding:5px 6px;font-size:12px}#avatar{max-width:132px}#mobile{max-width:129px}.view{padding:2px}.view button{padding:5px}.view svg{width:16px;height:16px}#quick{margin-block:12px 11px;gap:6px}#quick button{font-size:12px;padding:6px 10px}#quick button:nth-child(n+7):not(.all):not(.active){display:none}#status{font-size:12px;flex-wrap:wrap;margin-bottom:10px}.list .card{display:block}.list .desc{margin-top:9px}.list .pills{display:flex;margin-top:8px}.inner{padding:18px 16px}.dhead{padding:10px 16px}#detail{border-radius:0}dialog{max-width:96vw}.art.large{width:55px;height:55px}.art.large svg{width:39px;height:39px}.folderpath{flex-wrap:wrap}.folderpath code{min-width:175px}h2{font-size:20px}}
+@media(max-width:510px){.heading>.row:first-child{width:100%}#mobile{max-width:none;flex:1}.heading .tools{flex-basis:100%}#avatar{flex:1;max-width:none}.count{display:block}#grid{grid-template-columns:1fr}.inner .row{flex-wrap:wrap}.inner .row .grow{min-width:105px}}
+
+.dhead .pager{margin-left:auto;margin-right:12px;gap:0}.dhead .pager span{min-width:60px;text-align:center;font-variant-numeric:tabular-nums}#older svg{transform:rotate(180deg)}.dhead{gap:5px}.dhead h2{font-size:16px}.dhead .close{flex:none}
+@media(max-width:480px){.dhead .pager{margin-right:0}.dhead h2{font-size:14px}.dhead .pager button{padding:4px}.dhead .pager span{min-width:50px}}
+@supports not selector(:popover-open){#toast{display:none}}
+#grid:not(.list){grid-template-columns:repeat(auto-fill,minmax(min(100%,247px),1fr));gap:18px}
+#grid:not(.list) .card{padding:0 15px;overflow:hidden;cursor:pointer}
+.poster{margin:0 -15px 15px;aspect-ratio:1;width:calc(100% + 30px);display:grid;place-items:center;background:#f2f3fa;position:relative;overflow:hidden}
+.poster img{width:100%;height:100%;display:block;object-fit:contain;transition:transform .18s}
+.poster.none{background:linear-gradient(140deg,var(--tile),#fafaff);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--tone);font-size:13px}
+.none .art{background:transparent}.none svg{height:60px!important;width:60px!important}
+.own{position:absolute;bottom:10px;left:10px;background:#201831cc;color:#fff;line-height:22px;font-weight:600;font-size:11px;padding:2px 9px;border-radius:7px}
+.card .product button{font-size:16px;letter-spacing:-.022em}.card .meta{margin-top:6px}.card .desc{font-size:13px;margin:11px 0;min-height:3.15em}
+.card .base{margin-top:13px}.card .base span{white-space:nowrap}.card .base .go{font-size:11px}
+#grid:not(.list) .cardtop{padding-right:30px}.cardtop .heart{background:white}
+#grid:not(.list) .heart{position:absolute;top:calc(100cqw + 10px);right:14px;margin:0;padding:6px}
+#grid:not(.list) .card{container-type:inline-size}
+#grid:not(.list) .heart{top:calc(100cqw + 40px)}
+#grid.list .poster{margin:0;width:78px;height:78px;border-radius:9px;flex:none;order:0}
+.list .poster.none .art{height:38px;width:38px}.list .poster.none svg{width:34px!important;height:34px!important}.list .poster span{display:none}
+#grid.list .card{grid-template-columns:minmax(270px,1.4fr) minmax(180px,1.2fr) minmax(130px,.8fr) 125px;cursor:pointer}
+.list .cardtop{gap:12px}.list .product button{font-size:15px}
+.picbox{margin-top:16px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff}.mainPic{background:#f2f3f9;display:flex;justify-content:center}
+.mainPic img{display:block;width:min(100%,355px);height:auto;aspect-ratio:1;object-fit:contain;background:#fff}
+.sourceText{display:flex;align-items:center;padding:11px 14px;gap:15px}
+.sourceText b,.sourceText span{display:block}.sourceText b{font-size:13px}.sourceText span{font-size:12px;color:var(--muted);margin-top:2px}
+.picbuttons{border-top:1px solid var(--line);padding:5px 12px}.picbuttons button{padding:6px 4px}.picbox a{color:#5833c5;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}.picbox a:hover{text-decoration:underline}.picbox .shop{padding:7px 10px;border-radius:8px;background:var(--light)}.thumbRail{display:flex;overflow-x:auto;gap:6px;padding:5px 12px 10px}
+.thumbRail button{padding:2px;flex:none;border:2px solid transparent}.thumbRail img{border-radius:5px}.thumbRail button[aria-pressed=true]{border-color:var(--accent)}
+.noPic{display:flex;align-items:center;justify-content:center;gap:9px;padding:18px 12px;color:var(--muted);font-size:13px}
+@media(min-width:1640px){#grid:not(.list){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1250px){#grid.list .card{grid-template-columns:minmax(260px,1.3fr) 1fr 155px}}
+@media(max-width:1130px){#grid:not(.list){gap:13px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}#grid:not(.list) .base .go{font-size:0}#grid.list .card{grid-template-columns:minmax(240px,1.1fr) 1fr}#grid.list .pills{display:none}.heading{flex-wrap:wrap}.heading .tools{flex-wrap:wrap}}
+@media(max-width:790px){.heading>.row:first-child{flex:1}.heading>.tools{flex-wrap:wrap;gap:5px}.heading #mobile{max-width:140px}#grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#grid:not(.list) .card{padding:0 10px}#grid:not(.list) .poster{margin:0 -10px 12px;width:calc(100% + 20px)}#grid:not(.list) .heart{top:calc(100cqw + 25px);right:6px}#grid:not(.list) .product button{font-size:14px}#grid:not(.list) .cardtop{padding-right:20px}.card .desc{font-size:12px}.card .base{font-size:11px}.card .base>span:nth-child(3){display:none}.card .pill{font-size:11px;padding:2px 6px}.card .base>svg{display:none}}
+@media(max-width:600px){.heading>.tools{flex:1 0 100%}.heading #mobile{max-width:none}.tools select{flex:1;padding:5px;max-width:31%;font-size:12px}#avatar{max-width:32%}#grid .card .base .go{display:none}#grid .card .base{font-size:10.5px}#grid .card .desc{display:none}.card .pills{padding-top:11px}#grid .card .product .meta{font-size:11px}.sourceText{flex-wrap:wrap}.card .heart svg{width:17px;height:17px}.card .poster.none span{font-size:11px}.list .pills{margin-top:0}#grid.list .card .desc{display:-webkit-box}}
+@media(max-width:355px){#grid:not(.list){grid-template-columns:1fr}.tools select{font-size:11px}}
+
+@container (max-width:260px){.card .base .go{font-size:0!important;gap:0}.card .base .go svg{width:16px}}
+@container (max-width:214px){.card .base>span:nth-child(3){display:none}}
+@media(max-width:950px){.heading>.tools{flex:1 1 100%;justify-content:start}.tools select{flex:1}}
+@media(max-width:480px){.heading>.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.86fr) auto;width:100%}.heading>.tools>select,#avatar{min-width:0;max-width:100%;width:100%}.view button{padding:4px}}
+#sourcePath,.localpath{display:block;overflow-wrap:anywhere;white-space:pre-wrap;user-select:all;letter-spacing:0}
+#sourcePath{max-height:6em;overflow:auto}
+#intro{margin:12px auto 0;max-width:980px;background:#fff;border:1px solid var(--line);border-radius:21px;overflow:hidden}
+.introTop{display:flex;align-items:center;gap:19px;padding:30px 32px;background:linear-gradient(108deg,#f0ecff,#eff6ff)}
+.introTop>span{display:grid;place-items:center;width:61px;height:61px;flex:none;border-radius:17px;background:white;color:var(--accent);box-shadow:0 4px 16px #4f38940c}
+.introTop svg{width:34px;height:34px}
+#intro p,#intro ol{color:#555f76;font-size:14px;line-height:1.8}
+.introTop p{margin-top:5px}
+.introBody{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;margin:29px 32px}
+.introBody section{display:flex;flex-direction:column;min-width:0;align-items:flex-start;gap:12px}
+.introBody section+section{padding-left:32px;border-left:1px solid var(--line)}
+.introBody h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.introBody h3 svg{color:var(--accent)}
+.introBody ol{margin:0;padding-left:1.5em}
+.introBody li::marker{color:var(--accent);font-weight:700}
+.introBody li+li{margin-top:5px}
+.introBody button{margin-top:auto;min-height:40px}
+.introBottom{border-top:1px solid var(--line);padding:15px 26px;font-size:13px}
+#intro .localpath{font-size:12px;color:#666f85;line-height:1.55}
+#intro .flat{color:var(--accent)}
+#guideTitle,#backupTitle{scroll-margin-top:76px}
+#manage .localpath{font-size:13px;color:var(--accent);margin:10px 0}
+@media(max-width:780px){
+ .introTop{gap:12px;padding:22px 18px}.introTop>span{width:45px;height:45px;border-radius:13px}.introTop svg{width:28px;height:28px}.introTop h2{font-size:19px}
+ .introBody{grid-template-columns:1fr;margin:20px;gap:20px}.introBody section+section{padding:18px 0 0;border-left:none;border-top:1px solid var(--line)}
+ .introBottom{padding:9px;gap:0}.introBottom button{padding:7px;font-size:12px}
+}
+
+</style></head>
+<body>
+<header><div class="brand"><span class="logo" data-svg="hanger"></span>BOOTH 옷장</div>
+<div class="search"><span data-svg="search"></span><input id="query" type="search" maxlength="200" aria-label="옷장 검색" placeholder="의상, 기믹, 아바타 검색  ·  예) 솔트 페이셜" autocomplete="off"><kbd id="slash">/</kbd><button id="clear" class="icon" aria-label="검색 지우기" hidden data-svg="x"></button></div>
+<div class="row" id="actions"><button id="help" class="flat" title="사용법과 백업"><span data-svg="settings"></span><span class="hideSm">목록 관리</span></button><button class="primary" id="add" title="제품 추가"><span data-svg="plus"></span><span class="btntext">제품 추가</span></button></div></header>
+<aside><nav id="nav" aria-label="보관함"></nav><div class="source"><b><span data-svg="disk"></span>내 PC · BOOTH</b><span><span id="sourcePath"></span><button type="button" id="newHelp" style="display:block;padding:6px 0;color:inherit;font-weight:700">의상과 기믹 넣는 법 ↗</button></span></div></aside>
+<main><div id="warning" class="banner" hidden>이 창에서는 변경 사항을 계속 저장할 수 없습니다. 목록 관리에서 내 분류를 백업하세요.</div>
+<section id="intro" hidden aria-labelledby="introTitle">
+ <div class="introTop"><span data-svg="hanger"></span><div><h2 id="introTitle">첫 제품을 등록해 보세요</h2><p>파일을 정리하거나 제품 정보만 직접 추가해 옷장을 채울 수 있어요.</p></div></div>
+ <div class="introBody">
+  <section>
+   <h3><span data-svg="folder"></span>의상과 기믹 파일 정리</h3>
+   <ol>
+    <li><b>00. 새 옷</b> 폴더에 파일을 넣으세요.</li>
+    <li><b>Start.cmd</b>를 열고 <b>새 옷 정리</b>를 누르세요.</li>
+    <li>정리가 끝나면 이 화면에서 <b>F5</b>를 누르세요.</li>
+   </ol>
+   <code class="localpath" id="introPath"></code>
+   <button id="introCopy" class="primary"><span data-svg="copy"></span><span id="introCopyLabel">새 옷 폴더 경로 복사</span></button>
+  </section>
+  <section>
+   <h3><span data-svg="pen"></span>목록에 직접 등록</h3>
+   <p>제품명과 태그, 아바타를 입력하면 원래 위치에 파일을 두고 검색할 수 있어요. 폴더 경로나 대표 사진도 추가할 수 있습니다.</p>
+   <p>직접 등록한 정보는 이 브라우저에 저장됩니다.</p>
+   <button id="introAdd"><span data-svg="plus"></span>제품 추가</button>
+  </section>
+ </div>
+ <div class="row wrap spread introBottom">
+  <button id="introGuide" class="flat"><span data-svg="tag"></span>파일 이름과 정리 방법</button>
+  <button id="introRestore" class="flat"><span data-svg="disk"></span>내 분류 백업 불러오기</button>
+ </div>
+</section>
+<div class="row spread heading"><div class="row"><h1 id="title">전체 제품</h1><select id="mobile" aria-label="분류 선택"></select><span class="count" id="count"></span></div>
+<div class="row tools"><select id="avatar" aria-label="아바타 선택"></select><select id="photoFilter" aria-label="대표 사진 필터"><option value="">사진 전체</option><option value="with">사진 있는 제품</option><option value="no">사진 없는 제품</option></select><select id="sort"  aria-label="정렬"><option value="smart">기본순</option><option value="name">이름순</option><option value="size">용량 큰순</option><option value="av">아바타 많은순</option><option value="added">최근 추가순</option><option value="recent">최근 편집순</option></select>
+<div class="view"><button class="icon active" id="cards" data-svg="grid" aria-label="카드 보기" title="카드 보기"></button><button class="icon" id="rows" aria-label="목록 보기" title="목록 보기" data-svg="rows"></button></div></div></div>
+<div id="quick"></div>
+<div class="row spread" id="status"><span id="summary" aria-live="polite"></span><button id="reset" class="flat"><span data-svg="reset"></span>필터 초기화</button></div>
+<div id="grid"></div><div id="empty" hidden><h2 id="emptyTitle"></h2><p id="emptyText"></p><button id="start">전체 제품 보기</button></div>
+<footer class="row"><button id="more"></button></footer>
+</main>
+<dialog id="detail"></dialog><dialog id="tagDialog"></dialog><dialog id="editor"></dialog><dialog id="manage"></dialog>
+<div id="toast" popover="manual"></div>
+<script type="application/json" id="covers">{}</script>
+<script type="application/json" id="data">{"cats":{"1":"아바타","2":"의상","3":"헤어","4":"피부 \u0026 텍스처","5":"메이크업 \u0026 눈","6":"액세서리","7":"신발 \u0026 스타킹","8":"기믹 \u0026 애니메이션","9":"툴 \u0026 셰이더","10":"커미션 \u0026 개인 작업물","99":"미분류"},"kor":{"Airi":"아이리","Anomea":"아노메아","Apollo":"아폴로","Chiffon":"시폰","Chocolat":"쇼콜라","Eku":"에쿠","Hamini":"하미니","Ichigo":"이치고","Kaguya":"카구야","Karin":"카린","Kikyo":"키쿄","Kipfel":"키펠","Kisha":"키샤","Komado":"코마도","Kumaly":"쿠마리","Lapwing":"랩윙","Lasyusha":"라슈샤","Leeme":"리메","Lime":"라임","Linne":"린네","Lumina":"루미나","MameFriends":"마메프렌즈","Mamehinata":"마메히나타","Manuka":"마누카","Mao":"마오","Marysia":"마리시아","Maya":"마야","Mayo":"마요","Milfy":"밀피","Milltina":"밀티나","Minase":"미나세","Miro":"미로","Misaki":"미사키","Mizuki":"미즈키","Moe":"모에","Nanase":"나나세","Plum":"플럼","Ramune":"라무네","Rindo":"린도","Ririka":"리리카","Rurune":"루루네","Sakura":"사쿠라","Salt":"솔트","Selestia":"셀레스티아","ShacloPure":"샤클로퓨어","Shinano":"시나노","Shinra":"신라","Sio":"시오","Siusiu":"슈슈","Sugar":"슈가","Uruki":"우루키","Velle":"벨","Wolferia":"울페리아","Xena":"제나","Lavie":"라비","Nina":"니나"},"products":[]}</script>
+<script>
+const drawings={
+hanger:'M9.2 6.8a2.8 2.8 0 1 1 3.1 2.8v2.2L2.8 17A1.5 1.5 0 0 0 3.5 20h17a1.5 1.5 0 0 0 .7-3l-8.9-5.2',
+search:'M17.4 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 5.5 5.5',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',rows:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
+settings:'M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4M9 17v4',disk:'M6 3H18L22 14H2ZM2 14v5q0 2 2 2h16q2 0 2-2v-5M6 17.5H7m3 0h1',
+plus:'M5 12h14M12 5v14',x:'M5 5l14 14M5 19 19 5',go:'M10 6l6 6-6 6',reset:'M4 10a8.5 8.5 0 1 1 1.5 7M4 4v6h6',
+heart:'M12 21C7 17 2 13 2 8a5.4 5.4 0 0 1 10-2.4A5.4 5.4 0 0 1 22 8c0 5-5 9-10 13Z',
+pen:'M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM15 5l4 4',
+user:'M16.5 7.3a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM4 21c0-8 16-8 16 0',
+tee:'M8 3 2 6l1.5 6 3-1v10h11V11l3 1L22 6l-6-3a4 4 0 0 1-8 0Z',
+hair:'M8 4c-5 2-5 10-6 15l5 2c-1-3 1-6 1-10 3 0 5-3 5-5 2 4 6 4 5 13l4-1c-1-7 0-18-14-14ZM9 17q3 5 6 0',
+drop:'M12 2C9 7 4.5 11 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11 15 7 12 2ZM8 14q0 3 3 4',
+eye:'M2 12Q12-4 22 12 12 28 2 12Zm14 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+gem:'M2 9l5-6h10l5 6-10 12L2 9h20M12 3 8 9l4 12 4-12-4-6',
+shoe:'M4 7q3 2 6-1 2 6 10 7 2 1 2 4v2H2V9Z M2 16h20M12 10l-2 2m5 0-2 2',
+stars:'M10 5q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8ZM19 2v6m-3-3h6',
+tool:'M14 3a6 6 0 0 0-5 8L3 17a2.8 2.8 0 0 0 4 4l6-6a6 6 0 0 0 8-6l-4 3-4-4 3-5Z',
+folder:'M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20',
+box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5',
+copy:'M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM3 16V5q0-2 2-2h9',
+tag:'M3 4h9l10 10-8 8L3 11zM7 8h.5',
+bunny:'M20 27C14 21 8 5 14 4c5-1 8 14 9 22m2 0C26 11 32 1 36 5c4 5-5 19-8 22M20 32q-12-9-12-4t2 12q2 2 10-4m8-4q12-9 12-4t-2 12q-2 2-10-4M22 30h4q2 0 2 2v4q0 2-2 2h-4q-2 0-2-2v-4q0-2 2-2Z',
+jacket:'M15 12q1-8 9-8t9 8l7 4 4 21-7 2-4-15v18H15V24l-4 15-7-2 4-21 7-4 9 7 9-7M24 19v23m-9-6 5-5m13 5-5-5M19 17v7m10-7v7M16 11q8-5 16 0',
+swim:'M13 5h4q2 13 7 12T31 5h4c-1 9-4 12 3 15q-4 7-1 13-8 2-10 10h-6q-2-8-10-10 3-6-1-13 7-3 3-15ZM13 28q11 4 22 0M13 32q11 4 22 0',
+dress:'M16 5h4q4 12 8 0h4q-2 7 4 9l-6 9q9 8 11 17-17 6-34 0 2-9 11-17l-6-9q6-2 4-9ZM18 22h12M16 26h16M22 30l-2 8m6-8 2 8',
+school:'M16 6 5 12l4 10 5-2-1 21h22l-1-21 5 2 4-10-11-6-8 10-8-10Zm0 0h16M14 8l2 11 8-3 8 3 2-11M22 18l-2 14 4 4 4-4-2-14m3 7h5',
+top:'M17 6 4 13l4 10 6-3v21h20V20l6 3 4-10-13-7q-7 10-14 0Zm-3 3q10 14 20 0M14 36h20M26 19h5v5l-2.5 2L26 24Z',
+cap:'M6 26q-2-15 15-17 16 2 16 17H6Zm11-17q-7 4-7 17m13-17q7 4 7 17m-8 0q17 0 22 8-4 7-21 1L6 26M20 8h3',
+bow:'M20 20Q3 6 4 16l2 14q1 4 14-4m8-6Q45 6 44 16l-2 14q-1 4-14-4M22 18h4q2 0 2 2v6q0 2-2 2h-4q-2 0-2-2v-6q0-2 2-2ZM21 28l-5 14-2-5-5 1 6-9m12-1 5 14 2-5 5 1-6-9',
+suit:'M16 5h16l9 10-6 5-4-4q-2 7 3 16l-8 10h-4l-8-10q5-9 3-16l-4 4-6-5 9-10Zm2 0 6 9 6-9M24 15v12m-8 1h16'
+};
+function svg(k){let big=['bunny','jacket','swim','dress','school','top','cap','bow','suit'].includes(k);return '<svg aria-hidden="true" viewBox="0 0 '+(big?'48 48':'24 24')+'"><path d="'+(drawings[k]||drawings.box)+'"/></svg>'}
+const categoryIcons={fresh:'stars',0:'grid',fav:'heart',edit:'pen',1:'user',2:'tee',3:'hair',4:'drop',5:'eye',6:'gem',7:'shoe',8:'stars',9:'tool',10:'folder',99:'box'};
+function look(p){
+ const s=p.tags.join(' '),defs=[[/바니걸|역바니/,'bunny','pink'],[/후드|집업|재킷|패딩|파카|코트/,'jacket','sky'],[/메이드|드레스|원피스|로리타|한복|기모노|치파오/,'dress','violet'],[/비키니|수영복|비치웨어/,'swim','mint'],[/세일러|교복|제복|스쿨룩|셔츠|유니폼|오피스/,'school','indigo'],[/슬리퍼|신발|스타킹|운동화|부츠|하이힐/,'shoe','peach'],[/운동복|스포츠|야구/,'cap','green'],[/슈트|레오타드|코르셋/,'suit','indigo'],[/리본|장식|앞치마/,'bow','coral']];
+ if(+p.cat==2){for(let [rule,i,t] of defs)if(rule.test(s))return [i,t];return ['top',['violet','sky','peach','mint','coral'][p.name.length%5]]}
+ return [categoryIcons[p.cat]||'box',['violet','sky','mint','peach','pink','indigo','coral'][+p.cat%7]]
+}
+function art(p,large=false){let [i,c]=look(p);return '<div class="art '+c+(large?' large':'')+'">'+svg(i)+'</div>'}
+
+const $=id=>document.getElementById(id), $$=s=>Array.from(document.querySelectorAll(s)), html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// The installed HTML lives beside the wardrobe folders. Never assume a drive.
+function windowsFolder(href){
+ try{
+   const url=new URL(href);
+   if(url.protocol!=='file:')return '';
+   const parts=url.pathname.split('/').slice(1,-1).map(decodeURIComponent);
+   if(!parts.length||parts.some(s=>!s||s==='.'||s==='..'||/[\\/\x00-\x1f]/.test(s)))return '';
+   if(url.hostname)return '\\\\'+url.hostname+'\\'+parts.join('\\')+'\\';
+   return /^[a-z]:$/i.test(parts[0])?parts.join('\\')+'\\':''
+ }catch{return ''}
+}
+const {products:base,kor,cats}=JSON.parse($('data').textContent);
+Object.setPrototypeOf(kor,null);
+Object.setPrototypeOf(cats,null);
+const root=windowsFolder(location.href),inbox=root+'00. 새 옷';
+$('sourcePath').textContent=root||'옷장 파일이 있는 폴더';
+$('introPath').textContent=inbox;
+if(!root)$('introCopyLabel').textContent='새 옷 폴더 이름 복사';
+// Preserve the original preferences and photo store identifiers across upgrades.
+const storageKey='boothCloset.20261216.v1';
+const labels={0:'전체 제품',fav:'즐겨찾기',fresh:'최근 정리',edit:'내가 편집한 제품',...cats},sections=['0','fav','fresh','edit','2','1','3','4','5','6','7','8','9','10','99'];
+const uniq=x=>[...new Set(x)],num=x=>x.toLocaleString('ko-KR'),size=v=>v>=2**30?(v/2**30).toFixed(2)+' GiB':v>=2**20?(v/2**20).toFixed(1)+' MiB':v>=1024?Math.round(v/1024)+' KiB':Number(v)+' B',clean=x=>String(x).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''),norm=x=>clean(x).replaceAll('쉬폰','시폰').replaceAll('밀티냐','밀티나').replaceAll('샐레스티아','셀레스티아').replaceAll('버니','바니').replaceAll('자켓','재킷').replaceAll('보디','바디').replaceAll('수트','슈트');
+const aka={
+기믹:['gimmick','ギミック'],페이셜:['페이셜트래킹','페이스트래킹','얼굴추적','facetracking','facialtracking','ft'],물리:['피직스본','physbone'],애니메이션:['애니','animation','アニメーション'],포즈:['pose','ポーズ'],땀:['땀효과','sweat'],젖음:['물기','젖은','wet'],
+바니걸:['바니','바니 걸','토끼','토끼귀','바니 슈트','바니걸 의상','바니복','bunny','bunnygirl','bunnysuit','rabbit','バニー','バニーガール','うさぎ','우사기'],
+역바니:['리버스 바니','역바니걸','리버스바니걸','逆バニー','reversebunny'],
+수영복:['수영','물놀이','스윔웨어','수영복의상','swim','swimwear','swimsuit','水着'],비키니:['bikini','ビキニ'],
+스커트:['치마','skirt','スカート'],재킷:['자켓','jacket','쟈켓'],후드:['후디','후드티','hood','hoodie','파카','パーカー'],집업:['후드집업','zipup'],
+교복:['학교','스쿨룩','학생복','school','制服'],스쿨룩:['교복','학교','학생복','school'],세일러복:['교복','세라복','세일러','sailor'],메이드:['메이드복','하녀','maid','メイド'],
+운동복:['체육복','스포츠','헬스','sports','gym'],스타킹:['stocking','팬티스타킹','스타킹'],타이츠:['스타킹','tights'],양말:['socks'],신발:['shoes'],하이힐:['굽','구두','신발','힐','heels'],부츠:['신발','boots'],
+간호사:['간호복','간호사복','너스','nurse'],한복:['hanbok'],치파오:['차이나','중국풍','qipao','cheongsam'],기모노:['kimono','일본 전통'],드레스:['dress','원피스'],원피스:['드레스','dress'],바디슈트:['bodysuit','바디수트','보디슈트','보디수트'],
+니트:['knit','스웨터'],잠옷:['파자마','수면복','홈웨어','pajama'],홈웨어:['실내복','잠옷','라운지웨어'],리본:['ribbon'],헤어:['머리','머리카락','hair'],메이크업:['화장','makeup'],문신:['타투','tattoo'],아바타:['본체','avatar'],액세서리:['악세사리','장신구'],치어리더:['치어걸','응원복','cheer'],귀여운:['큐트'],산타:['크리스마스','santa']};
+const koExtras={Milltina:['ミルティナ','miltina','밀티'],Chiffon:['쉬폰','シフォン'],Selestia:['세레스티아','셀레','celestia','セレスティア'],Manuka:['マヌカ'],Airi:['愛莉','아이리쨩','あいり'],Shinano:['しなの','シナノ'],Kikyo:['키쿄우','桔梗'],Kipfel:['키프펠','키프엘','킵펠','キプフェル'],Lasyusha:['라시유샤','라슈시아','라슈샤'],Kumaly:['쿠말리','쿠마리'],Moe:['萌'],Chocolat:['초콜릿','초콜라','ショコラ'],Shinra:['신라','森羅'],Lime:['ライム'],Rurune:['루루네','ルルネ'],Milfy:['밀피','밀피이']};
+const avLook=new Map;for(const a of Object.keys(kor))for(const n of [a,kor[a],...(koExtras[a]||[])])avLook.set(norm(n),a);
+const names=new Intl.Collator('ko',{numeric:true,sensitivity:'base'});
+const avSort=(a,b)=>names.compare(kor[a]||a,kor[b]||b);
+const blank=()=>({version:1,favs:[],edits:{},extras:[],view:'cards'});
+let prefs=blank(),library=[],selected='0',type='',limit=36,curr=null,terms=[],matchAv=[],timer,match=[],tagOptions=[];
+const str=(v,n=900)=>typeof v==='string'&&v.length<=n,strings=(v,count=100,len=100)=>Array.isArray(v)&&v.length<=count&&v.every(x=>str(x,len));
+function checked(o){
+ if(!o||o.version!==1||!Array.isArray(o.extras)||o.extras.length>3000||!strings(o.favs,5000,80)||!o.edits||typeof o.edits!=='object')throw Error('invalid');
+ const ok=v=>v&&str(v.name,200)&&v.name.trim()&&['number','string'].includes(typeof v.cat)&&Object.hasOwn(cats,v.cat)&&str(v.desc,1500)&&strings(v.tags,80,80)&&strings(v.avs,80,80)&&Number.isFinite(v.stamp);
+ let ids=new Set(base.map(x=>x.id));
+ for(let v of o.extras){
+  if(!ok(v)||!str(v.id,80)||!/^u\d{12,20}$/.test(v.id)||ids.has(v.id)||!str(v.folder,500)||!Array.isArray(v.files)||v.files.length>500||!v.files.every(f=>str(f.name,280)&&Number.isSafeInteger(f.bytes)&&f.bytes>=0))throw Error('extra');
+  ids.add(v.id);
+ }
+ for(let [id,v] of Object.entries(o.edits))if(!ids.has(id)||!ok(v))throw Error('edit');
+ return {version:1,favs:uniq(o.favs.filter(id=>ids.has(id))),extras:o.extras.map(v=>({...fields(v),id:v.id,folder:v.folder,files:v.files.map(f=>({name:f.name,bytes:f.bytes,avatars:[],members:[],sub:'',count:1,note:''})),aliases:[],user:true})),edits:Object.fromEntries(Object.entries(o.edits).map(([k,v])=>[k,fields(v)])),view:o.view==='list'?'list':'cards'};
+}
+function fields(v){return {cat:String(v.cat),name:v.name,avs:v.avs,tags:v.tags,desc:v.desc,stamp:v.stamp}}
+try{let stored=localStorage.getItem(storageKey);if(stored)prefs=checked(JSON.parse(stored));localStorage.setItem(storageKey,JSON.stringify(prefs))}catch{$('warning').hidden=false}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(prefs));$('warning').hidden=true}catch{$('warning').hidden=false;toast('저장 공간을 확인하세요. 목록 관리에서 백업할 수 있습니다.')}}
+function toast(msg){let t=$('toast');clearTimeout(timer);t.textContent=msg;if(!t.showPopover){t.style.display='block';timer=setTimeout(()=>t.style.display='none',2350);return}if(!t.matches(':popover-open'))t.showPopover();timer=setTimeout(()=>{if(t.matches(':popover-open'))t.hidePopover()},2350)}
+function dialog(id,title,body){
+ const d=$(id);d.innerHTML='<div class="dhead"><h2>'+html(title)+'</h2><button class="icon close" aria-label="닫기">'+svg('x')+'</button></div><div class="inner">'+body+'</div>';d.querySelector('.close').onclick=()=>d.close();
+ if(!d.open)d.showModal();d.scrollTop=0;return d
+}
+for(let d of $$('dialog'))d.onclick=e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}};
+const active=p=>p.id.startsWith('u')||Object.hasOwn(prefs.edits,p.id),favorite=p=>prefs.favs.includes(p.id);
+const option=(v,l)=>'<option value="'+html(v)+'">'+html(l)+'</option>';
+function reindex(){
+ library=base.concat(prefs.extras).map((o,i)=>{
+  let p={...o,...prefs.edits[o.id]},arr=p.files;
+  if(p.imported&&prefs.edits[o.id])p.avs=uniq([...p.avs,...arr.flatMap(f=>f.added?f.avatars:[])]);p.avs=uniq(p.avs).sort(avSort);p.tags=uniq(p.tags);
+  p.total=arr.reduce((n,f)=>n+f.bytes,0);p.count=arr.reduce((n,f)=>n+f.count,0);
+  p.star=i;
+  p.words=new Set(p.tags.flatMap(t=>[t,...(Object.hasOwn(aka,t)?aka[t]:[])]).map(norm));
+  p.title=norm(p.name);
+  p.all=[p.name,o.name,...(p.cat==='8'||arr.some(f=>/gimmick|ギミック|기믹/i.test(f.name))?['기믹','gimmick','ギミック']:[]),...(o.codes||[]),...(covers[p.id]||[]).flatMap(x=>[x.shop,x.title,x.code]),...p.aliases,p.desc,cats[p.cat],...(aka[cats[p.cat]]||[]),...p.tags,...p.words,...p.avs,...p.avs.map(a=>kor[a]||a),...arr.flatMap(f=>[f.name,f.sub,f.sub==='Common'?(p.cat==='8'?'공용 기믹':'공용 재질'):f.sub==='Fullpack'?'통합판 풀팩':'',...f.members])].map(norm).join('|');
+  return p
+ });
+ const avatars=uniq(library.flatMap(p=>p.avs)).sort(avSort),v=$('avatar').value;
+ $('avatar').innerHTML=option('','모든 아바타')+avatars.map(a=>option(a,kor[a]?kor[a]+' · '+a:a)).join('')+option('_','아바타 미확인');$('avatar').value=avatars.includes(v)||v==='_'?v:'';
+ let tags=new Map;for(const p of library)for(const t of p.tags)tags.set(t,(tags.get(t)||0)+1);
+ tagOptions=[...tags].sort((a,b)=>b[1]-a[1]||names.compare(a[0],b[0]));
+ if(type&&!tags.has(type))type=''
+}
+function parseQ(){
+ let q=$('query').value.trim().normalize('NFKC').toLowerCase().replace(/바니\s*걸/g,'바니걸').replace(/역\s*바니/g,'역바니').replace(/바니\s*슈트/g,'바니슈트').replace(/바니\s*수트/g,'바니수트').replace(/바니걸\s*의상/g,'바니걸').replace(/bunny\s+girl/g,'bunnygirl').replace(/([가-힣a-z]+)용(?=\s|$)/g,(x,n)=>avLook.has(norm(n))?n:x);
+ terms=q.split(/\s+/).map(norm).filter(Boolean).flatMap(t=>{
+    if(avLook.has(t))return [t];
+    for(let a of Object.values(kor).sort((x,y)=>y.length-x.length)){
+      if(t.startsWith(a)&&t.length>a.length)return [a,t.slice(a.length).replace(/^용/,'')].filter(Boolean);
+      if(t.endsWith(a)&&t.length>a.length)return [t.slice(0,-a.length),a]
+    }return [t]
+ });
+ let a=$('avatar').value;matchAv=a&&a!=='_'?[a]:[];
+ for(let t of terms){if(avLook.has(t))matchAv.push(avLook.get(t))}
+ matchAv=uniq(matchAv)
+}
+function matches(p){
+ if($('photoFilter').value==='with'&&!photoFor(p)||$('photoFilter').value==='no'&&photoFor(p))return false;
+ if($('avatar').value==='_'&&p.avs.length)return false;
+ if(!matchAv.every(a=>p.avs.includes(a)))return false;
+ if(type&&!p.tags.includes(type)&&!(['교복','운동복','메이드','후드','수영복','드레스'].includes(type)&&p.words.has(type)))return false;
+ return terms.every(t=>{
+   if(avLook.has(t))return true;
+   if(['바니걸','바니','바니슈트','bunny','bunnygirl','bunnysuit','バニー','バニーガール','토끼','rabbit'].includes(t))return p.words.has(t)||p.tags.includes('바니걸')||active(p)&&/bunny|바니|バニー|토끼/.test(norm([p.name,...p.tags,p.desc].join(' ')));
+   return p.all.includes(t)
+ })
+}
+const inSection=(p,v)=>v==='0'||(v==='fav'?favorite(p):v==='fresh'?!!p.imported:v==='edit'?active(p):p.cat===v);
+function navigation(pool){
+ let nav='',menu='';
+ sections.forEach((v,i)=>{
+  let count=pool.filter(p=>inSection(p,v)).length;
+  if(i===4)nav+='<h3>카테고리</h3>';
+  nav+='<button data-cat="'+v+'" class="'+(selected===v?'active':'')+'" aria-pressed="'+(v===selected)+'">'+svg(categoryIcons[v])+html(labels[v])+'<b>'+num(count)+'</b></button>';
+  menu+=option(v,labels[v]+' ('+count+')')
+ });
+ $('nav').innerHTML=nav;$('mobile').innerHTML=menu;$('mobile').value=selected
+}
+function quick(){
+ let choices=['바니걸','수영복','메이드','교복','후드','드레스','운동복','한복'];
+ if(!['0','2'].includes(selected)){
+  const c=new Map;for(const p of library.filter(p=>inSection(p,selected)))for(let t of p.tags)c.set(t,(c.get(t)||0)+1);
+  choices=[...c].sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0])
+ }
+ if(type)choices=uniq([type,...choices]);
+ $('quick').innerHTML='<button data-tag="" class="'+(type?'':'active')+'">전체 종류</button>'+choices.map(t=>'<button class="'+(t===type?'active':'')+'" aria-pressed="'+(t===type)+'" data-tag="'+html(t)+'">'+(t===type?svg('x'):'')+html(t)+'</button>').join('')+'<button class="all" id="showTags">'+svg('tag')+'모든 태그</button>';
+ $('showTags').onclick=showTags
+}
+function heart(p){return '<button class="icon heart '+(favorite(p)?'on':'')+'" data-fav="'+html(p.id)+'" aria-label="'+html(p.name)+' 즐겨찾기" aria-pressed="'+favorite(p)+'">'+svg('heart')+'</button>'}
+function pills(p,full=false){
+ let tags=p.tags.slice();if(type&&tags.includes(type))tags=uniq([type,...tags]);
+ if(!type){let exact=tags.find(t=>terms.some(q=>norm(t)===q));if(exact)tags=uniq([exact,...tags])}
+ return '<div class="pills '+look(p)[1]+'">'+(full?tags:tags.slice(0,3)).map((t,i)=>'<button data-tag="'+html(t)+'" class="pill '+(!i?'main':'')+'">'+html(t)+'</button>').join('')+(!full&&tags.length>3?'<button class="pill" data-open="'+html(p.id)+'">+'+(tags.length-3)+'</button>':'')+'</div>'
+}
+function card(p){
+ const av=uniq([...matchAv,...p.avs]).map(a=>kor[a]||a),note=av.length?av.slice(0,2).join(' · ')+(av.length>2?' 외 '+(av.length-2)+'종':''):'아바타 미확인';
+ return '<article class="card">'+(!$('grid').classList.contains('list')?cover(p):'')+'<div class="cardtop">'+($('grid').classList.contains('list')?cover(p):'')+'<div class="product"><button data-open="'+html(p.id)+'">'+html(p.name)+'</button><div class="meta" title="'+html(av.join(', '))+'">'+html(note)+'</div></div>'+heart(p)+'</div><p class="desc">'+html(p.desc||cats[p.cat])+'</p>'+pills(p)+'<div class="base">'+svg('folder')+'<span>'+num(p.files.length)+'개 항목 · '+size(p.total)+'</span>'+(p.files.some(f=>f.sub==='Common')?'<span>· 공용 포함</span>':'')+'<span class="go">상세 보기 '+svg('go')+'</span></div></article>'
+}
+function rank(p){let n=0;for(let t of terms){if(p.title===t)n+=120;else if(p.words.has(t))n+=40;else if(p.title.includes(t))n+=30;else if(p.aliases.some(x=>norm(x)===t))n+=25}return n}
+function render(renew=true){
+ if(renew)limit=36;parseQ();
+  const welcome=library.length===0;
+  $('intro').hidden=!welcome;
+  document.querySelector('.heading').hidden=welcome;
+  $('quick').hidden=$('status').hidden=welcome;
+ let pool=library.filter(matches);match=pool.filter(p=>inSection(p,selected));navigation(pool);quick();
+ const sort=$('sort').value;
+ match.sort((a,b)=>(sort==='added'||selected==='fresh'&&sort==='smart'?(b.imported||0)-(a.imported||0):sort==='size'?b.total-a.total:sort==='name'?names.compare(a.name,b.name):sort==='av'?b.avs.length-a.avs.length:sort==='recent'?(b.stamp||0)-(a.stamp||0):rank(b)-rank(a))|| (sort==='smart'?Number(!!photoFor(b))-Number(!!photoFor(a)):0)||a.star-b.star);
+ $('title').textContent=labels[selected];$('count').textContent=num(match.length);$('clear').hidden=!$('query').value;$('slash').hidden=!$('clear').hidden;
+ $('summary').textContent=(terms.length?'검색 결과  ':'')+num(match.length)+'개 제품 · 사진 '+num(match.filter(p=>photoFor(p)).length)+'개 · 원본 '+num(match.reduce((s,p)=>s+p.count,0))+'개 · '+size(match.reduce((s,p)=>s+p.total,0));
+ $('grid').className=prefs.view==='list'?'list':'';$('cards').classList.toggle('active',prefs.view==='cards');$('rows').classList.toggle('active',prefs.view==='list');
+ $('grid').innerHTML=match.slice(0,limit).map(card).join('');
+ $('more').hidden=limit>=match.length;$('more').textContent='더 보기 ('+num(limit)+' / '+num(match.length)+')';
+ $('empty').hidden=welcome||!!match.length;
+ $('emptyTitle').textContent=selected==='fresh'&&!library.some(x=>x.imported)?'의상이나 기믹을 넣어 보세요':selected==='fav'&&!prefs.favs.length?'즐겨찾기가 비어 있어요':'일치하는 제품이 없어요';
+ $('emptyText').textContent=selected==='fresh'&&!library.some(x=>x.imported)?'00. 새 옷 폴더에 파일을 넣고 Start.cmd에서 새 옷 정리를 실행한 뒤 F5를 누르세요.':selected==='fav'&&!prefs.favs.length?'자주 쓰는 옷의 하트를 누르면 여기에 모입니다.':pool.length?'다른 분류에 일치하는 제품이 '+pool.length+'개 있습니다.':'종류나 아바타 필터를 지우고 다시 검색해 보세요.';
+ $('start').textContent=pool.length?'모든 분류에서 보기':'전체 제품 보기'
+}
+function home(){window.scrollTo({top:0,behavior:'instant'})}
+function reset(){$('photoFilter').value='';selected='0';type='';$('avatar').value='';$('query').value='';$('sort').value='smart';home();render()}
+function changeCat(v){selected=v;type='';home();render()}
+function choose(t){type=type===t?'':t;home();render()}
+function showTags(){
+ let d=dialog('tagDialog','종류와 태그','<input id="findTag" class="text" type="search" placeholder="태그 검색  ·  예) 스커트, 운동복, 역바니" aria-label="태그 검색"><p class="hint">숫자는 전체 옷장에서 해당 태그를 가진 제품 수입니다.</p><div id="tagList"></div><button id="clearType">전체 종류 보기</button>');
+ function paint(){let q=norm($('findTag').value);$('tagList').innerHTML=tagOptions.filter(([t])=>[t,...(Object.hasOwn(aka,t)?aka[t]:[])].some(x=>norm(x).includes(q))).map(([t,n])=>'<button class="'+(t===type?'active':'')+'" data-tag="'+html(t)+'">'+html(t)+' <small>'+n+'</small></button>').join('')||'<p>일치하는 태그가 없습니다.</p>'}
+ $('findTag').oninput=paint;paint();$('findTag').focus();$('tagList').onclick=e=>{let b=e.target.closest('[data-tag]');if(b){let t=b.dataset.tag;d.close();if(!library.some(p=>inSection(p,selected)&&p.tags.includes(t)))selected='0';choose(t)}};$('clearType').onclick=()=>{d.close();choose('')}
+}
+function favoriteToggle(id){
+ let p=library.find(x=>x.id===id),fav=favorite(p);prefs.favs=fav?prefs.favs.filter(i=>i!==id):prefs.favs.concat(id);persist();render(false);
+ if($('detail').open){if(selected==='fav'&&fav)$('detail').close();else $('detail').querySelector('[data-fav]').outerHTML=heart(p)}
+ toast(fav?'즐겨찾기에서 뺐습니다.':'즐겨찾기에 담았습니다.')
+}
+function locationOf(p){return p.user?p.folder:root+p.folder}
+function filePath(p,r){let f=locationOf(p);return (f?f.replace(/[\\\/]+$/,'')+'\\':'')+(r.sub?r.sub+'\\':'')+r.name}
+async function copyText(value){
+ try{await navigator.clipboard.writeText(value);toast('복사했습니다. 탐색기 주소창에 붙여넣으세요.')}
+ catch{let d=$$('dialog[open]').pop()||document.body,i=document.createElement('textarea');i.value=value;i.style.cssText='position:fixed;top:0;left:0;opacity:0';d.append(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch{}i.remove();if(ok)toast('복사했습니다.');else window.prompt('Ctrl+C로 복사하세요.',value)}
+}
+function openItem(id){
+ curr=library.find(p=>p.id===id);let p=curr;
+ let visual=photoDetails(p);let d=dialog('detail',cats[p.cat]+'  /  제품 정보','<div class="row">'+art(p,true)+'<div class="grow"><h2>'+html(p.name)+'</h2><p class="meta">'+p.files.length+'개 항목 · '+size(p.total)+(active(p)?' · 직접 편집':'')+'</p></div>'+heart(p)+'</div>'+visual.out+'<p>'+html(p.desc)+'</p>'+pills(p,true)+
+ '<div class="row spread wrap" style="margin-top:18px"><button id="edit">'+svg('pen')+'분류·설명 편집</button><button id="same" class="flat">'+svg('search')+'비슷한 제품 찾기</button></div>'+
+ (locationOf(p)?'<div class="row folderpath"><code class="grow">'+html(locationOf(p))+'</code><button id="copyFolder">'+svg('copy')+'폴더 경로 복사</button></div>':'<p class="hint">제품 추가 때 폴더 경로를 기록하지 않았습니다.</p>')+
+ '<h3>아바타'+(p.avs.length?' · '+p.avs.length+'종':' 미확인')+'</h3><div class="avtags" id="variants"></div><p class="hint">'+(p.user?'직접 등록한 항목입니다.':'이름은 파일과 패키지 경로에서 찾은 단서입니다. 실제 호환 여부는 제작자 안내에서 확인하세요.')+'</p>'+
+ '<div class="row spread" style="margin-top:19px"><h3 id="fileHead">구성 파일</h3><button class="flat" id="copyMany">'+svg('copy')+'목록 복사</button></div><div class="files" id="files"></div>'+
+ '<p class="hint">공용은 같은 제품의 재질이나 편집 자료입니다. 통합판은 하나의 배포본으로, 표시된 아바타 외의 파일도 포함할 수 있습니다.</p>');
+ mountPics(p,visual.entries);let av=matchAv.find(a=>p.avs.includes(a))||'';
+ function paintFiles(){
+  let exact=p.files.some(f=>f.avatars.includes(av)),show=p.files.map((f,i)=>({f,i})).filter(({f})=>!av||!exact||f.avatars.includes(av)||f.sub==='Common');
+  const matchFile=f=>terms.some(t=>!avLook.has(t)&&t.length>2&&norm(f.name).includes(t));
+  show.sort((a,b)=>Number(matchFile(b.f))-Number(matchFile(a.f))||Number(b.f.avatars.includes(av))-Number(a.f.avatars.includes(av)));
+  $('variants').innerHTML=(p.avs.length?['',...p.avs]:[]).map(a=>'<button data-av="'+html(a)+'" class="'+(av===a?'active':'')+'">'+(a?html(kor[a]||a):'전체')+'</button>').join('');
+  $('fileHead').textContent=(av?(kor[av]||av)+(exact&&show.some(({f})=>f.sub==='Common')?' + 공용':''):'전체 구성')+' · '+show.length+'개';
+  $('files').innerHTML=(av&&!exact?'<p class="hint">이 아바타의 개별 파일이 지정되지 않아 제품 전체를 표시합니다.</p>':'')+show.map(({f,i})=>{
+    let sub=f.sub==='Common'?(p.cat==='8'?'공용 기믹':'공용 자료'):f.sub==='Fullpack'?'통합판':f.sub?f.sub.split(' + ').map(a=>kor[a]||a).join(' + '):f.count>1?'기존 폴더 '+f.count+'개 파일':'제품 파일';
+    const list=f.members.slice().sort((a,b)=>av?Number(norm(b).includes(norm(av)))-Number(norm(a).includes(norm(av))):0);
+    return '<div class="entry '+((av&&f.avatars.includes(av))||matchFile(f)?'hit':'')+'"><div class="row spread"><span class="fn grow">'+(f.added?'<b style="color:#7963cf">신규 · </b>':'')+html(f.name)+'</span><button class="icon" title="'+(locationOf(p)?'전체 경로 복사':'이름 복사')+'" aria-label="파일 경로 복사" data-copy="'+i+'">'+svg('copy')+'</button></div>'+
+      '<p class="meta">'+html(sub)+' · '+size(f.bytes)+(f.sub?' · '+html(f.sub):'')+'</p>'+(f.note?'<p class="hint">'+html(f.note)+'</p>':'')+
+      (list.length?'<details><summary>확인한 내부 항목 '+list.length+'개</summary><ul>'+list.map(n=>'<li>'+html(n)+'</li>').join('')+'</ul></details>':'')+'</div>'
+  }).join('');
+  $('copyMany').onclick=()=>copyText(show.map(({f})=>filePath(p,f)).join('\r\n'));
+ }
+ paintFiles();
+ $('variants').onclick=e=>{let b=e.target.closest('[data-av]');if(b){av=b.dataset.av;paintFiles()}};
+ $('files').onclick=e=>{let b=e.target.closest('[data-copy]');if(b)copyText(filePath(p,p.files[+b.dataset.copy]))};
+ if($('copyFolder'))$('copyFolder').onclick=()=>copyText(locationOf(p));
+ $('edit').onclick=()=>editor(p);
+ $('same').onclick=()=>{d.close();selected=p.cat;type=p.tags[0]||'';$('query').value='';$('avatar').value=av;home();render()};
+ d.querySelector('.pills').onclick=e=>{let b=e.target.closest('[data-tag]');if(!b)return;d.close();selected='0';type=b.dataset.tag;$('query').value='';$('avatar').value=av;home();render()};
+ let pos=match.findIndex(x=>x.id===p.id);
+ if(pos>=0&&match.length>1){
+    const box=document.createElement('div');box.className='row pager';
+    box.innerHTML='<button class="icon" id="older" title="이전 제품 (←)" aria-label="이전 제품" '+(!pos?'disabled':'')+'>'+svg('go')+'</button><span class="meta">'+(pos+1)+' / '+match.length+'</span><button class="icon" id="newer" title="다음 제품 (→)" aria-label="다음 제품" '+(pos+1===match.length?'disabled':'')+'>'+svg('go')+'</button>';
+    d.querySelector('.dhead').insertBefore(box,d.querySelector('.close'));
+    $('older').onclick=()=>{if(match[pos-1])openItem(match[pos-1].id)};
+    $('newer').onclick=()=>{if(match[pos+1])openItem(match[pos+1].id)}
+ }
+ d.querySelector('.row .heart').parentElement.addEventListener('click',e=>{if(e.target.closest('[data-fav]'))favoriteToggle(id)});
+}
+const split=v=>uniq(v.split(/[,，;·\n]/).map(s=>s.trim()).filter(Boolean));
+function editor(p){
+ let fresh=!p,who=p||{name:'',tags:type?[type]:[],cat:Object.hasOwn(cats,selected)?selected:'2',desc:'',avs:matchAv,folder:'',files:[]},custom=fresh||p.user;
+ let d=dialog('editor',fresh?'제품 추가':'분류·설명 편집','<form id="form"><label>제품명<input class="text" id="newName" required maxlength="200" value="'+html(who.name)+'" placeholder="등록할 제품의 이름"></label>'+
+ '<label>카테고리<select id="newCat">'+Object.entries(cats).map(([v,s])=>option(v,s)).join('')+'</select></label><label>종류와 태그 <small>쉼표로 구분</small><input class="text" id="newTags" maxlength="700" value="'+html(who.tags.join(', '))+'" placeholder="바니걸, 리본, 파티룩"></label>'+
+ '<label>아바타 <small>한국어 또는 영문 이름</small><input class="text" id="newAv" maxlength="800" value="'+html(who.avs.map(a=>kor[a]||a).join(', '))+'" placeholder="밀티나, 아이리, 시나노"></label><label>설명과 메모<textarea id="newDesc" rows="3" maxlength="1500" placeholder="구성품이나 코디 팁을 기록하세요.">'+html(who.desc)+'</textarea></label>'+
+ (custom?'<label>제품 폴더 경로 <small>선택</small><input class="text" id="newFolder" maxlength="500" value="'+html(who.folder)+'" placeholder="탐색기에서 복사한 폴더 경로"></label><label>구성 파일 <small>이름과 크기만 추가</small><input id="newFiles" multiple type="file"></label><div class="hint" id="extraInfo"></div>':'')+
+ '<p class="hint">편집 내용과 즐겨찾기는 이 브라우저에 저장됩니다. 실제 파일과 폴더는 변경되지 않습니다.</p><div class="row spread wrap">'+(fresh?'<span></span>':'<button type="button" id="undo" class="flat">'+(p.user?'목록에서 빼기':'기본 분류로 복원')+'</button>')+'<button class="primary" type="submit">저장하기</button></div></form>');
+ $('newCat').value=who.cat;
+ let files=who.files.slice();
+ if(custom){
+  function info(){$('extraInfo').textContent=files.length?files.length+'개 · '+files.slice(0,4).map(f=>f.name).join(', ')+(files.length>4?' 외':''):''}
+  info();$('newFiles').onchange=()=>{
+   for(let f of $('newFiles').files)if(!files.some(a=>a.name===f.name&&a.bytes===f.size))files.push({name:f.name,bytes:f.size,count:1,members:[],avatars:[],note:'',sub:''});
+   if(files.length&&!$('newName').value.trim())$('newName').value=files[0].name.replace(/\.[^.]+$/,'').slice(0,200);info()
+  }
+ }
+ if(!fresh)$('undo').onclick=()=>{
+   if(!confirm(p.user?'등록한 제품을 검색 목록에서 뺄까요? 실제 파일은 그대로 유지됩니다.':'기본 분류와 설명으로 복원할까요? 편집한 내용은 사라집니다.'))return;
+   delete prefs.edits[p.id];
+   if(p.user){prefs.extras=prefs.extras.filter(r=>r.id!==p.id);prefs.favs=prefs.favs.filter(i=>i!==p.id)}
+   d.close();$('detail').close();persist();reindex();render(false);if(!p.user)openItem(p.id);else toast('검색 목록에서 뺐습니다.')
+ };
+ $('form').onsubmit=e=>{
+  e.preventDefault();const v={name:$('newName').value.trim(),cat:$('newCat').value,desc:$('newDesc').value.trim(),tags:split($('newTags').value),avs:uniq(split($('newAv').value).map(a=>avLook.get(norm(a))||a)),stamp:Date.now()};
+  if(!v.name||!strings(v.tags,80,80)||!strings(v.avs,80,80)||files.length>500){toast('제품명과 태그를 확인하세요. 파일은 500개까지 등록할 수 있습니다.');return}
+  const id=fresh?'u'+Date.now():p.id;
+  if(custom){
+   let s={...v,id,user:true,aliases:[],folder:$('newFolder').value.trim().replace(/^"|"$/g,''),files};
+   if(fresh)prefs.extras.push(s);else prefs.extras[prefs.extras.findIndex(x=>x.id===id)]=s
+  }else prefs.edits[id]=v;
+  d.close();persist();reindex();
+  if(fresh){reset();changeCat('edit');$('sort').value='recent'}
+  render(false);openItem(id);toast(fresh?'옷장에 등록했습니다.':'분류와 설명을 저장했습니다.')
+ }
+}
+function manage(){
+ let d=dialog('manage','목록 관리와 사용법','<h3>찾고 싶은 옷을 바로 검색하세요</h3><p>아바타와 종류를 띄어 쓰면 두 조건에 맞는 제품을 찾습니다. 아래 검색 예시를 눌러 보세요.</p><div class="row wrap">'+['밀티나 바니걸','아이리 후드','역바니','시나노 수영복'].map(q=>'<button data-try="'+q+'">'+q+'</button>').join('')+'</div>'+
+ '<h3>실제 파일 찾기</h3><p>상세 화면에서 ← → 키로 검색 결과를 넘겨볼 수 있습니다. 아바타를 고르면 해당 파일과 공용 자료가 표시됩니다. 폴더 경로를 복사해 Windows 탐색기 주소창에 붙여넣고 Enter를 누르세요.</p>'+
+ '<h3 id="guideTitle">의상과 기믹 넣는 법</h3><p>① <b>00. 새 옷</b> 폴더에 파일을 넣으세요.<br>② <b>Start.cmd</b>로 프로그램을 열고 이 옷장 폴더에서 <b>새 옷 정리</b>를 누르세요.<br>③ 정리가 끝나면 <b>BOOTH 옷장.html</b>을 열거나 이 화면에서 <b>F5</b>를 누르고 <b>최근 정리</b>를 확인하세요.</p>'+
+ '<code class="localpath">'+html(inbox)+'</code><button class="flat" id="copyInbox">'+(root?'새 옷 폴더 경로 복사':'새 옷 폴더 이름 복사')+'</button>'+
+ '<p class="hint">의상은 상품명__아바타명.zip, 독립 기믹은 기믹__상품명__아바타명.zip 또는 기믹__상품명__Common.zip 형식으로 이름을 붙이세요. 독립 기믹은 08. 기믹 &amp; 애니메이션, 의상에 딸린 기믹은 해당 의상 폴더에 정리됩니다. 프로그램에서 사진 조회를 켜면 파일명에 BOOTH 상품 번호가 있는 의상의 공개 사진을 찾습니다. 중복되거나 확인이 필요한 파일은 00. 새 옷 폴더에 남습니다.</p>'+
+ '<h3>내 옷장</h3><p>정리한 제품 '+base.length+'개와 직접 추가한 제품 '+prefs.extras.length+'개가 있습니다. 제품 추가 버튼으로 목록을 편집해도 파일은 이동하지 않습니다.</p>'+
+ '<h3 id="backupTitle">내 분류 백업</h3><p>직접 등록한 제품의 정보, 편집한 분류와 설명, 즐겨찾기는 이 브라우저에 저장됩니다. 다른 브라우저로 옮기려면 <b>내 분류 백업</b>으로 JSON 파일을 저장하세요. 새 브라우저에서 같은 <b>BOOTH 옷장.html</b>을 열고 <b>목록 관리 → 백업 불러오기</b>에서 이 파일을 선택하세요.</p><p class="hint">백업에는 직접 적은 경로와 파일 이름이 포함될 수 있으니 비공개로 보관하세요. 실제 파일과 직접 등록한 사진은 포함되지 않습니다.</p><div class="row wrap"><button id="backup">'+svg('disk')+'내 분류 백업</button><button id="import">'+svg('folder')+'백업 불러오기</button><input type="file" accept=".json" hidden id="readJson"></div>'+
+ '<h3>표시 기준</h3><p>BOOTH 상품 사진은 옷장에 함께 저장되어 오프라인에서도 볼 수 있습니다. 상품명과 제작자는 상세 화면에서 확인하세요. 사진이 없는 항목은 종류 아이콘으로 표시합니다. 직접 등록한 사진은 이 브라우저에만 저장되고 내 분류 백업에는 포함되지 않습니다. 태그와 아바타는 제품명과 확인한 패키지 내부 이름을 바탕으로 정리했습니다. 일부 구성은 빠질 수 있습니다.</p>');
+ d.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{d.close();reset();$('query').value=b.dataset.try;render()});
+ $('backup').onclick=()=>{let blob=new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='BOOTH-내분류-'+new Date().toISOString().slice(0,10)+'.json';d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+ $('import').onclick=()=>$('readJson').click();
+ $('readJson').onchange=async()=>{
+  let f=$('readJson').files[0];if(!f)return;
+  try{
+   if(f.size>12*1024**2)throw Error();
+   let v=checked(JSON.parse(await f.text()));
+   if(!confirm('현재 편집 내용과 즐겨찾기를 백업 내용으로 교체할까요? 추가 제품 '+v.extras.length+'개, 편집 '+Object.keys(v.edits).length+'개, 즐겨찾기 '+v.favs.length+'개입니다.'))return;
+   prefs=v;persist();d.close();reindex();reset();toast('내 분류를 불러왔습니다.')
+  }catch{toast('이 옷장의 올바른 백업 파일인지 확인하세요.')}
+ }
+}
+for(const e of $$('[data-svg]'))e.innerHTML=svg(e.dataset.svg);
+$('query').oninput=()=>{render();home()};
+$('clear').onclick=()=>{$('query').value='';$('query').focus();render();home()};
+$('sort').onchange=$('avatar').onchange=()=>{home();render()};
+$('mobile').onchange=()=>changeCat($('mobile').value);
+$('nav').onclick=e=>{let b=e.target.closest('button[data-cat]');if(b)changeCat(b.dataset.cat)};
+$('quick').onclick=e=>{let b=e.target.closest('[data-tag]');if(b)choose(b.dataset.tag)};
+$('grid').onclick=e=>{let b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open)openItem(b.dataset.open);else if(b.dataset.fav)favoriteToggle(b.dataset.fav);else if(b.dataset.tag)choose(b.dataset.tag)};
+$('cards').onclick=$('rows').onclick=e=>{prefs.view=e.currentTarget.id==='rows'?'list':'cards';persist();render(false)};
+$('more').onclick=()=>{limit+=36;render(false)};
+$('start').onclick=()=>{selected='0';render();home();if(!match.length)reset()};
+$('newHelp').onclick=()=>{manage();$('guideTitle').scrollIntoView({block:'start'})};
+$('introCopy').onclick=()=>copyText(inbox);
+$('introGuide').onclick=$('newHelp').onclick;
+$('introAdd').onclick=()=>editor(null);
+$('introRestore').onclick=()=>{manage();$('backupTitle').scrollIntoView({block:'start'});$('readJson').click()};
+document.addEventListener('click',e=>{if(e.target.id==='copyInbox')copyText(inbox)});
+$('reset').onclick=reset;$('help').onclick=manage;$('add').onclick=()=>editor(null);
+document.addEventListener('keydown',e=>{
+ if($('detail').open&&!$('editor').open&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();$(e.key==='ArrowRight'?'newer':'older')?.click();return}
+ if(document.querySelector('dialog[open]')||e.isComposing)return;
+ if(e.key==='/'&&e.target!==$('query')||e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();$('query').focus();$('query').select()}
+ if(e.key==='Escape')reset()
+});
+const covers=Object.create(null);
+for(const [id,items] of Object.entries(JSON.parse($('covers').textContent))){
+ if(!Array.isArray(items))continue;
+ for(const v of items){
+  if(typeof v?.image!=='string')continue;
+  const header=/^data:(image\/(?:jpeg|png|webp));base64,/.exec(v.image);
+  if(!header)continue;
+  try{
+   const raw=atob(v.image.slice(header[0].length)),buf=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);
+   (covers[id]??=[]).push({title:v.title,shop:v.shop,code:v.code,image:URL.createObjectURL(new Blob([buf],{type:header[1]}))})
+  }catch{}
+ }
+}
+$('covers').remove();
+const customPics=new Map();
+const photoFor=p=>customPics.get(p.id)||covers[p.id]?.[0]?.image;
+const shopURL=n=>/^[1-9]\d{0,8}$/.test(String(n))?'https://booth.pm/ko/items/'+String(n):'';
+const pictureIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 4-5 4 5"/></svg>';
+function cover(p){
+ const url=photoFor(p);
+ if(!url)return '<div class="poster none '+look(p)[1]+'">'+art(p,true)+'<span>'+(+p.cat===2?'사진 미등록':html(cats[p.cat]))+'</span></div>';
+ return '<div class="poster"><img loading="lazy" decoding="async" width="300" height="300" src="'+html(url)+'" alt="'+html(p.name)+' 대표 사진">'+(customPics.has(p.id)?'<span class="own">내 사진</span>':covers[p.id]?.length>1?'<span class="own">'+covers[p.id].length+'개 상품</span>':'')+'</div>'
+}
+function photoDetails(p){
+ let manual=customPics.has(p.id),sources=covers[p.id]||[],out='<section class="picbox">';
+ let entries=manual?[{image:customPics.get(p.id),shop:'직접 등록',title:p.name},...sources]:sources;
+ if(entries.length){
+   out+='<div id="featurePic"></div>';
+   if(entries.length>1)out+='<div class="thumbRail">'+entries.map((v,i)=>'<button data-pic="'+i+'" aria-label="'+html(v.title)+'"><img width="56" height="56" alt="" src="'+html(v.image)+'"></button>').join('')+'</div>'
+ }else{
+   out+='<div class="noPic">'+pictureIcon+'<span>대표 사진이 없습니다. 보유한 이미지를 직접 등록할 수 있어요.</span></div>'
+ }
+ out+='<div class="row spread wrap picbuttons"><button class="flat" id="attachPic">'+pictureIcon+(manual?'내 사진 변경':'내 사진 등록')+'</button><input type="file" id="picfile" accept="image/png,image/jpeg,image/webp" hidden>'+(manual?'<button class="flat" id="clearPic">'+(sources.length?'공식 사진으로 복원':'내 사진 해제')+'</button>':'')+(!sources.length?'<a target="_blank" rel="noopener noreferrer" href="https://booth.pm/ko/search/'+encodeURIComponent(p.name)+'">BOOTH 검색 ↗</a>':'')+'</div></section>';
+ return {out,entries}
+}
+function mountPics(p,entries){
+ function change(i){let x=entries[i];
+   let url=x.code?shopURL(x.code):'';
+   $('featurePic').innerHTML='<div class="mainPic"><img width="300" height="300" alt="'+html(x.title)+'" src="'+html(x.image)+'"></div><div class="sourceText"><div class="grow"><b>'+html(x.shop)+'</b><span>'+html(x.title)+'</span></div>'+(url?'<a class="shop" target="_blank" rel="noopener noreferrer" href="'+html(url)+'">BOOTH 상품 보기 ↗</a>':'')+'</div>';
+   for(let b of $$('.thumbRail button'))b.setAttribute('aria-pressed',String(+b.dataset.pic===i))
+ }
+ if(entries.length)change(0);
+ for(let b of $$('.thumbRail button'))b.onclick=()=>change(+b.dataset.pic);
+ $('attachPic').onclick=()=>$('picfile').click();
+ $('picfile').onchange=async e=>{
+   let f=e.target.files[0];if(!f)return;
+   if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12*1024*1024){toast('12MB 이하의 JPG, PNG 또는 WebP를 골라 주세요.');return}
+   try{
+     let img=await createImageBitmap(f);img.close();await savePic(p.id,f);
+     if($('detail').open&&curr.id===p.id)openItem(p.id);render(false);toast('내 사진을 이 브라우저에 저장했습니다.')
+   }catch(e){toast('사진을 읽거나 저장할 수 없습니다. 파일과 브라우저 저장 권한을 확인하세요.')}
+ };
+ if($('clearPic'))$('clearPic').onclick=async()=>{
+   if(!confirm('옷장에서 직접 지정한 사진을 해제할까요? 원본 이미지 파일은 그대로 있습니다.'))return;
+   try{await savePic(p.id,null);if($('detail').open&&curr.id===p.id)openItem(p.id);render(false);toast('직접 지정한 사진을 해제했습니다.')}catch{toast('사진 설정을 변경하지 못했습니다.')}
+ }
+}
+let dbPromise;
+function dbOpen(){
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('boothCloset-photos-20261216',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('pictures');
+  req.onerror=()=>reject(req.error);req.onsuccess=()=>resolve(req.result)
+ });return dbPromise
+}
+function localKey(id){return location.pathname+'::'+id}
+function replaceImage(id,blob){
+ if(customPics.has(id)){URL.revokeObjectURL(customPics.get(id));customPics.delete(id)}
+ if(blob instanceof Blob&&['image/jpeg','image/png','image/webp'].includes(blob.type))customPics.set(id,URL.createObjectURL(blob))
+}
+async function savePic(id,f){
+ const db=await dbOpen();
+ await new Promise((resolve,reject)=>{
+    const tx=db.transaction('pictures','readwrite'),st=tx.objectStore('pictures');
+    if(f)st.put(f,localKey(id));else st.delete(localKey(id));
+    tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error)
+ });
+ replaceImage(id,f)
+}
+async function loadPics(){
+ try{
+   let db=await dbOpen(),tx=db.transaction('pictures','readonly'),prefix=localKey(''),r=tx.objectStore('pictures').openCursor(IDBKeyRange.bound(prefix,prefix+'\uffff'));
+   r.onsuccess=()=>{let cur=r.result;if(cur){replaceImage(cur.key.slice(prefix.length),cur.value);cur.continue()}else if(customPics.size){render(false);if($('detail').open&&curr&&customPics.has(curr.id))openItem(curr.id)}}
+ }catch{}
+}
+$('photoFilter').onchange=()=>{home();render()};
+
+
+reindex();render();loadPics();
+
+
+</script>
+</body></html>
