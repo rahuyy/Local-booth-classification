@@ -113,6 +113,19 @@ main{padding:14px}.heading{gap:9px}.heading>.row{gap:6px}.count{display:none}.he
  .introBottom{padding:9px;gap:0}.introBottom button{padding:7px;font-size:12px}
 }
 
+.entry .launch,.entry .packageLink{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;user-select:text}
+.entry .launch{color:var(--ink);padding:3px 0}
+.entry .launchLabel,.entry .packageLink b{flex:none;white-space:nowrap;font-size:12px;font-weight:650}
+.entry .launchLabel{color:#fff;background:var(--accent);padding:7px 11px;border-radius:8px}
+.entry .packageLink{color:#5431b8;background:var(--light);border-radius:8px;padding:8px 11px;margin-top:9px;font-size:12px;overflow-wrap:anywhere}
+.entry .launch:hover .launchLabel{background:#5032bc}
+.entry .packageLink:hover{background:#e6ddff}
+.entry .launch:hover .grow,.entry .packageLink:hover .grow{text-decoration:underline;text-underline-offset:3px}
+.entry .launch:focus-visible,.entry .packageLink:focus-visible{outline:3px solid #916ef2;outline-offset:2px;border-radius:7px}
+.entry .launch .grow,.entry .packageLink .grow{min-width:0;overflow-wrap:anywhere}
+.entry .packageChoices summary{font-weight:600}
+@media(max-width:540px){.entry .launch,.entry .packageLink{align-items:flex-start;flex-direction:column;gap:6px}.entry .launchLabel{padding:6px 10px}}
+
 </style></head>
 <body>
 <header><div class="brand"><span class="logo" data-svg="hanger"></span>BOOTH 옷장</div>
@@ -210,7 +223,7 @@ function windowsFolder(href){
    return /^[a-z]:$/i.test(parts[0])?parts.join('\\')+'\\':''
  }catch{return ''}
 }
-const {products:base,kor,cats}=JSON.parse($('data').textContent);
+const {products:base,kor,cats,openFiles}=JSON.parse($('data').textContent);
 Object.setPrototypeOf(kor,null);
 Object.setPrototypeOf(cats,null);
 const root=windowsFolder(location.href),inbox=root+'00. 새 옷';
@@ -372,13 +385,40 @@ async function copyText(value){
  try{await navigator.clipboard.writeText(value);toast('복사했습니다. 탐색기 주소창에 붙여넣으세요.')}
  catch{let d=$$('dialog[open]').pop()||document.body,i=document.createElement('textarea');i.value=value;i.style.cssText='position:fixed;top:0;left:0;opacity:0';d.append(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch{}i.remove();if(ok)toast('복사했습니다.');else window.prompt('Ctrl+C로 복사하세요.',value)}
 }
+// Links contain only the library ticket and catalog indices. Never send disk paths.
+function openURL(p,i,member='file'){
+ const spec=openFiles;
+ if(p.user||!spec||!/^boothcloset-[a-f0-9]{16}$/.test(spec.scheme)||!/^[a-f0-9]{32}$/.test(spec.ticket)||
+    !/^[A-Za-z0-9_-]{1,80}$/.test(p.id)||!Number.isSafeInteger(i)||i<0)return '';
+ const f=p.files[i];
+ if(!f||!/\.(zip|unitypackage)$/i.test(f.name))return '';
+ if(member!=='file'&&(!spec.inside||f.openOuterOnly||!Number.isSafeInteger(member)||member<0||
+    !/\.zip$/i.test(f.name)||!/\.(unitypackage|zip)$/i.test(f.members[member]||'')||/(^|\/)(__MACOSX\/|\._)/i.test(f.members[member])))return '';
+ return spec.scheme+'://open/'+spec.ticket+'/'+p.id+'/'+i+'/'+member;
+}
+function openEntry(p,f,i){
+ const url=openURL(p,i);
+ const label=(f.added?'<b style="color:#7963cf">신규 · </b>':'')+html(f.name);
+ if(!url)return '<span class="fn grow">'+label+'</span>';
+ const kind=/\.zip$/i.test(f.name)?'ZIP 열기':'Unity에서 열기';
+ return '<a class="fn grow launch" href="'+url+'" title="'+html(f.name)+' 열기" rel="noreferrer">'+
+  '<span class="grow">'+label+'</span><span class="launchLabel">'+kind+' ↗</span></a>';
+}
+function packageLinks(p,f,i,list){
+ const links=list.map(n=>({n,url:openURL(p,i,f.members.indexOf(n))})).filter(x=>x.url);
+ if(!links.length)return '';
+ const rows=links.map(({n,url})=>'<a href="'+url+'" class="packageLink" title="'+html(n)+'" rel="noreferrer">'+
+  '<span class="grow">'+html(n)+'</span><b>'+(/\.zip$/i.test(n)?'내부 패키지 열기':'Unity에서 열기')+' ↗</b></a>').join('');
+ return links.length===1?rows:'<details class="packageChoices"><summary>ZIP 안의 패키지 · '+links.length+'개</summary>'+rows+'</details>';
+}
+
 function openItem(id){
  curr=library.find(p=>p.id===id);let p=curr;
  let visual=photoDetails(p);let d=dialog('detail',cats[p.cat]+'  /  제품 정보','<div class="row">'+art(p,true)+'<div class="grow"><h2>'+html(p.name)+'</h2><p class="meta">'+p.files.length+'개 항목 · '+size(p.total)+(active(p)?' · 직접 편집':'')+'</p></div>'+heart(p)+'</div>'+visual.out+'<p>'+html(p.desc)+'</p>'+pills(p,true)+
  '<div class="row spread wrap" style="margin-top:18px"><button id="edit">'+svg('pen')+'분류·설명 편집</button><button id="same" class="flat">'+svg('search')+'비슷한 제품 찾기</button></div>'+
  (locationOf(p)?'<div class="row folderpath"><code class="grow">'+html(locationOf(p))+'</code><button id="copyFolder">'+svg('copy')+'폴더 경로 복사</button></div>':'<p class="hint">제품 추가 때 폴더 경로를 기록하지 않았습니다.</p>')+
  '<h3>아바타'+(p.avs.length?' · '+p.avs.length+'종':' 미확인')+'</h3><div class="avtags" id="variants"></div><p class="hint">'+(p.user?'직접 등록한 항목입니다.':'이름은 파일과 패키지 경로에서 찾은 단서입니다. 실제 호환 여부는 제작자 안내에서 확인하세요.')+'</p>'+
- '<div class="row spread" style="margin-top:19px"><h3 id="fileHead">구성 파일</h3><button class="flat" id="copyMany">'+svg('copy')+'목록 복사</button></div><div class="files" id="files"></div>'+
+ '<div class="row spread" style="margin-top:19px"><h3 id="fileHead">구성 파일</h3><button class="flat" id="copyMany">'+svg('copy')+'목록 복사</button></div>'+(openFiles&&!p.user&&p.files.some((f,i)=>openURL(p,i))?'<p class="hint">파일 이름을 누르면 이 PC에서 열립니다. '+(openFiles.inside?'ZIP 안의 Unity 패키지는 선택한 파일만 꺼냅니다. ':'')+'Unity에서 가져올 항목을 확인하세요.</p>':'')+'<div class="files" id="files"></div>'+
  '<p class="hint">공용은 같은 제품의 재질이나 편집 자료입니다. 통합판은 하나의 배포본으로, 표시된 아바타 외의 파일도 포함할 수 있습니다.</p>');
  mountPics(p,visual.entries);let av=matchAv.find(a=>p.avs.includes(a))||'';
  function paintFiles(){
@@ -390,9 +430,9 @@ function openItem(id){
   $('files').innerHTML=(av&&!exact?'<p class="hint">이 아바타의 개별 파일이 지정되지 않아 제품 전체를 표시합니다.</p>':'')+show.map(({f,i})=>{
     let sub=f.sub==='Common'?(p.cat==='8'?'공용 기믹':'공용 자료'):f.sub==='Fullpack'?'통합판':f.sub?f.sub.split(' + ').map(a=>kor[a]||a).join(' + '):f.count>1?'기존 폴더 '+f.count+'개 파일':'제품 파일';
     const list=f.members.slice().sort((a,b)=>av?Number(norm(b).includes(norm(av)))-Number(norm(a).includes(norm(av))):0);
-    return '<div class="entry '+((av&&f.avatars.includes(av))||matchFile(f)?'hit':'')+'"><div class="row spread"><span class="fn grow">'+(f.added?'<b style="color:#7963cf">신규 · </b>':'')+html(f.name)+'</span><button class="icon" title="'+(locationOf(p)?'전체 경로 복사':'이름 복사')+'" aria-label="파일 경로 복사" data-copy="'+i+'">'+svg('copy')+'</button></div>'+
+    return '<div class="entry '+((av&&f.avatars.includes(av))||matchFile(f)?'hit':'')+'"><div class="row spread">'+openEntry(p,f,i)+'<button class="icon" title="'+(locationOf(p)?'전체 경로 복사':'이름 복사')+'" aria-label="파일 경로 복사" data-copy="'+i+'">'+svg('copy')+'</button></div>'+
       '<p class="meta">'+html(sub)+' · '+size(f.bytes)+(f.sub?' · '+html(f.sub):'')+'</p>'+(f.note?'<p class="hint">'+html(f.note)+'</p>':'')+
-      (list.length?'<details><summary>확인한 내부 항목 '+list.length+'개</summary><ul>'+list.map(n=>'<li>'+html(n)+'</li>').join('')+'</ul></details>':'')+'</div>'
+      packageLinks(p,f,i,list)+(list.length?'<details><summary>확인한 내부 항목 '+list.length+'개</summary><ul>'+list.map(n=>'<li>'+html(n)+'</li>').join('')+'</ul></details>':'')+'</div>'
   }).join('');
   $('copyMany').onclick=()=>copyText(show.map(({f})=>filePath(p,f)).join('\r\n'));
  }

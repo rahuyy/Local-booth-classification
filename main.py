@@ -52,7 +52,7 @@ def remember(root):
         pass  # An unavailable settings directory must not block the wardrobe.
 
 
-def run_job(events, folder, preparing, online):
+def run_job(events, folder, action, online, editor=""):
     """No Tk calls on this thread."""
     def progress(text):
         events.put(("progress", str(text)))
@@ -61,12 +61,21 @@ def run_job(events, folder, preparing, online):
         root = checked_folder(folder)
         if root != folder:
             raise ValueError("폴더 위치가 바뀌었습니다. 옷장 폴더를 다시 선택해 주세요.")
-        if preparing:
+        if action == "prepare":
             report = intake.prepare(root, progress)
             remember(root)
             title = "옷장 준비 완료"
-        else:
+        elif action == "organize":
             title, report = intake.organize(root, online, progress)
+        elif action in ("connect", "disconnect"):
+            connect = action == "connect"
+            intake.configure_links(root, progress, connect=connect, editor=editor)
+            title = "파일 열기 연결 완료" if connect else "연결 해제 완료"
+            report = ("ZIP은 Windows 기본 앱으로 열립니다.\nUnity 패키지 열기  ·  "
+                      + (editor or "Windows 기본 앱") + "\n" if connect else "")
+            report += "이 옷장을 다시 열거나 F5로 새로고침하세요."
+        else:
+            raise ValueError("작업을 확인해 주세요.")
         events.put(("done", title, report, root))
     except Exception as exc:
         events.put(("error", str(exc) or "폴더 접근 권한과 파일 상태를 확인해 주세요."))
@@ -127,6 +136,10 @@ class Window:
         self.inbox.pack(side="left", padx=(0, 8))
         self.catalog = ttk.Button(links, text="옷장 열기", command=lambda: self.open_item(False))
         self.catalog.pack(side="left")
+        self.connect = ttk.Button(links, text="파일 열기 연결", command=self.choose_app)
+        self.connect.pack(side="left", padx=8)
+        self.disconnect = ttk.Button(links, text="연결 해제", command=self.remove_link)
+        self.disconnect.pack(side="left")
         label(4, f"‘{intake.INBOX}’에 파일을 넣고 ‘새 옷 정리’를 누르면 파일을 분류해 옮깁니다.",
               "Label.TLabel")
         actions = ttk.Frame(frame)
@@ -164,7 +177,7 @@ class Window:
     def controls(self):
         for button in (self.choose, self.lookup):
             button.configure(state="disabled" if self.running else "normal")
-        for button in (self.inbox, self.catalog, self.organize):
+        for button in (self.inbox, self.catalog, self.organize, self.connect, self.disconnect):
             button.configure(state="normal" if self.folder and not self.running else "disabled")
 
     def show(self, text):
@@ -190,20 +203,63 @@ class Window:
         self.folder = None
         self.path_text.set(str(root))
         self.path.xview_moveto(1)
-        self.start(root, True)
+        self.start(root, "prepare")
 
     def start_organize(self):
         if self.folder and not self.running:
-            self.start(self.folder, False)
+            self.start(self.folder, "organize")
 
-    def start(self, root, preparing):
+    def choose_app(self):
+        if self.running or not self.folder:
+            return
+        dialog = tk.Toplevel(self.win)
+        dialog.title("파일 열기 연결")
+        dialog.transient(self.win)
+        dialog.resizable(False, False)
+        frame = ttk.Frame(dialog, padding=18)
+        frame.pack()
+        ttk.Label(frame, text="선택한 옷장의 파일 열기 기능을 현재 Windows 계정에 등록합니다.\n"
+                  "ZIP은 Windows 기본 앱으로 열립니다.").pack(anchor="w")
+        ttk.Label(frame, text="Unity 패키지를 열 앱을 선택하세요.",
+                  style="Label.TLabel").pack(anchor="w", pady=(14, 8))
+
+        def connect(editor=""):
+            dialog.destroy()
+            self.start(self.folder, "connect", editor)
+
+        def browse():
+            editor = filedialog.askopenfilename(parent=dialog, title="Unity 에디터 선택",
+                                                filetypes=[("Unity 에디터", "Unity.exe")])
+            if not editor:
+                return
+            if Path(editor).name.lower() != "unity.exe":
+                messagebox.showerror("파일 확인", "Unity.exe를 선택하세요.", parent=dialog)
+                return
+            connect(str(Path(editor)))
+
+        ttk.Button(frame, text="Windows 기본 앱", command=connect).pack(side="left")
+        ttk.Button(frame, text="Unity.exe 선택", command=browse).pack(side="left", padx=8)
+        cancel = ttk.Button(frame, text="취소", command=dialog.destroy)
+        cancel.pack(side="right")
+        dialog.bind("<Escape>", lambda _: dialog.destroy())
+        dialog.grab_set()
+        cancel.focus_set()
+
+    def remove_link(self):
+        if self.folder and not self.running and messagebox.askyesno(
+                "연결 해제", "현재 Windows 계정에서 선택한 옷장의 파일 열기 연결을 해제할까요?",
+                parent=self.win, default=messagebox.NO):
+            self.start(self.folder, "disconnect")
+
+    def start(self, root, action, editor=""):
         self.running = True
         self.controls()
-        self.status.set("옷장 준비 중" if preparing else "새 옷 정리 중")
+        self.status.set({"prepare": "옷장 준비 중", "organize": "새 옷 정리 중",
+                         "connect": "파일 열기 연결 중", "disconnect": "연결 해제 중"}[action])
         self.show("작업이 끝날 때까지 창을 열어 두세요.")
         self.bar.configure(mode="indeterminate", value=0)
         self.bar.start(15)
-        threading.Thread(target=run_job, args=(self.events, root, preparing, self.online.get()),
+        threading.Thread(target=run_job, args=(self.events, root, action, self.online.get(), editor),
                          daemon=False).start()
         self.win.after(80, self.poll)
 

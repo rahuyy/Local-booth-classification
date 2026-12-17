@@ -15,6 +15,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
+import file_links
 from evidence import analyze, material_last
 from members import inspect_file
 from public_cover import public_cover
@@ -180,6 +181,7 @@ def library(source):
     """Read JSON only. Never carry over executable HTML from a previous installation."""
     template = (PROGRAM / "wardrobe.html").read_text("utf-8-sig")
     clean = read_json(template, "data")
+    clean.pop("openFiles", None)  # Tickets belong to a Windows account and folder, never a template.
     if not source:
         return clean, {}
     raw = source.read_text("utf-8-sig")
@@ -218,6 +220,52 @@ def product_csv(data):
     return buf.getvalue().encode("utf-8-sig")
 
 
+def checked_library(root, local):
+    require(not child(local, PENDING).exists(), "먼저 ‘새 옷 정리’를 눌러 이전 작업을 마쳐 주세요.")
+    raw = child(local, STATE).read_bytes()
+    saved = json.loads(raw)
+    for key in (APP, CSV):
+        require(old_hash(child(root, key)) == saved["meta"][key], f"목록이 변경되었습니다. {key}")
+    data, covers = library(child(root, APP))
+    return sha(raw), saved, data, covers
+
+
+def local_links(root, data):
+    """Keep the wardrobe usable when the optional Windows handler is unavailable."""
+    data.pop("openFiles", None)
+    try:
+        spec = file_links.active(root, APP)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+        return
+    if spec:
+        data["openFiles"] = spec
+
+
+def update_view(root, local, prior, saved, data, covers, progress):
+    html = render(data, covers)
+    if sha(html) != saved["meta"][APP]:
+        commit(root, local, prior, saved, [], {APP: html}, progress)
+
+
+def refresh(root, local, progress, *, connect=None, editor=""):
+    """Caller holds the wardrobe lock. Only explicit actions change the Windows binding."""
+    prior, saved, data, covers = checked_library(root, local)
+    if connect is True:
+        data["openFiles"] = file_links.install(root, APP, local, inside=True, editor=editor)
+    elif connect is False:
+        file_links.disconnect(root, APP)
+        data.pop("openFiles", None)
+    else:
+        local_links(root, data)
+    update_view(root, local, prior, saved, data, covers, progress)
+    return data
+
+
+def configure_links(root, progress, *, connect, editor=""):
+    with locked(root) as (root, local):
+        refresh(root, local, progress, connect=connect, editor=editor)
+
+
 def prepare(root, progress):
     """Create a fresh library, attach a portable one, or import an earlier catalog."""
     progress("옷장 폴더를 확인하고 있습니다.")
@@ -227,10 +275,7 @@ def prepare(root, progress):
         if child(local, PENDING).exists():
             return "이전 작업이 남아 있습니다. ‘새 옷 정리’를 누르면 이어서 완료합니다."
         if state.exists():
-            saved = json.loads(state.read_bytes())
-            require(all(saved["meta"][key] == old_hash(child(root, key)) for key in (APP, CSV)),
-                    "옷장 또는 CSV가 변경되었습니다. 원래 파일을 복구한 후 연결하세요.")
-            data, _ = library(app)
+            data = refresh(root, local, progress)
         else:
             source = app if app.is_file() else legacy if legacy.is_file() else None
             progress("기존 목록과 사진을 불러오고 있습니다." if source else "빈 옷장을 만듭니다.")
@@ -352,13 +397,10 @@ def existing_sizes(products):
 
 
 def plan(root, local, online, progress):
-    path = child(local, STATE)
-    prior = digest(path)
-    state = json.loads(path.read_bytes())
-    for key in (APP, CSV):
-        require(old_hash(child(root, key)) == state["meta"][key], f"목록이 변경되었습니다. {key}")
-    data, covers = library(child(root, APP))
-    products = data["products"]
+    prior, state, data, covers = checked_library(root, local)
+    local_links(root, data)
+    # Updating the search index must not rewrite catalog metadata on a no-move pass.
+    products = [dict(p) for p in data["products"]]
     index = {p["id"]: p for p in products}
     for pid, entries in covers.items():
         if entries:
@@ -441,7 +483,9 @@ def plan(root, local, online, progress):
         except (OSError, ValueError, Halt) as exc:
             held.append(f"보류  {src.name}  ·  {exc}")
     if not moves:
+        update_view(root, local, prior, state, data, covers, progress)
         return [], held
+    data["products"] = products
     docs = {}
     for pid, subs in changed.items():
         p = index[pid]
@@ -466,6 +510,7 @@ def organize(root, online, progress):
             require(child(root, name).is_dir(), "옷장 폴더를 다시 선택하세요.")
         if child(local, PENDING).exists():
             lines = finish(root, local, progress)
+            refresh(root, local, progress)
             return "이전 정리를 완료했습니다", "\n".join(lines) + "\n새 파일은 ‘새 옷 정리’를 다시 눌러 주세요."
         moved, held = plan(root, local, online, progress)
         if not (moved or held):

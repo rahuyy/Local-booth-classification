@@ -5,6 +5,9 @@
 !/README.md
 !/Start.cmd
 !/main.py
+!/file_links.py
+!/open_file.py
+!/package_cache.py
 !/intake.py
 !/classify.py
 !/evidence.py
