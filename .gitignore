@@ -7,6 +7,8 @@
 !/main.py
 !/intake.py
 !/classify.py
+!/evidence.py
+!/zipprobe.py
 !/members.py
 !/public_cover.py
 !/wardrobe.html

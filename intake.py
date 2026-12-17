@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
-from classify import classify
+from evidence import analyze, material_last
 from members import inspect_file
 from public_cover import public_cover
 
@@ -378,6 +378,7 @@ def plan(root, local, online, progress):
             held.append(f"보류  {src.name}  ·  {exc}")
     if inputs:
         time.sleep(1)
+    inputs.sort(key=material_last)
     for i, (src, info) in enumerate(inputs, 1):
         progress(f"분류 {i} / {len(inputs)}  ·  {src.name}")
         try:
@@ -393,7 +394,8 @@ def plan(root, local, online, progress):
                     require(digest(original) != file_hash, f"기존 파일과 내용이 같습니다. {candidate}")
             members = inspect_file(src)
             require(fingerprint(src) == info, "파일이 바뀌었습니다.")
-            c = classify(src.name, members, products, data["kor"])
+            c = analyze(src, members, products, data["kor"], file_hash)
+            require(fingerprint(src) == info, "검사 중에 파일이 변경되었습니다.")
             if "reason" in c:
                 raise Halt(c["reason"])
             cat, sub = c["cat"], c["sub"]

@@ -239,7 +239,7 @@ def classify(filename: str, members: list[str], products: list[dict], kor: dict)
     if common and full:
         return {'reason': '공용 자료와 통합판 표시가 함께 있습니다.'}
     if _RESERVED.match(name) or (not code and (_generic(name) or _key(name) in avatars)):
-        return {'reason': '고유한 제품 이름이 필요합니다.'}
+        return {'reason': '고유한 제품 이름이 필요합니다.', 'inspect_contents': True}
 
     title, gimmick_tags, role = _gimmick(name)
     signal = bool(_GIM.search(name))
@@ -257,7 +257,7 @@ def classify(filename: str, members: list[str], products: list[dict], kor: dict)
         if _generic(identity):
             return {'reason': '동작 외에 고유한 제품 이름이 필요합니다.'}
     if not p and (_generic(name) or _key(name) in avatars):
-        return {'reason': '의상이나 기믹의 고유한 이름을 확인할 수 없습니다.'}
+        return {'reason': '의상이나 기믹의 고유한 이름을 확인할 수 없습니다.', 'inspect_contents': True}
     if _OTHER.search(name) and not (p and _key(p['name']) == _key(name)):
         return {'reason': '헤어·소품·편집 도구 등 다른 종류의 자료일 수 있습니다.'}
 
@@ -283,7 +283,7 @@ def classify(filename: str, members: list[str], products: list[dict], kor: dict)
                 if avs and not candidate['avs']:
                     candidate.update(avs=avs, sub=' + '.join(avs))
                 return candidate
-        return {'reason': '의상은 상품명__아바타, 기믹은 기믹__상품명__아바타로 지정하세요.'}
+        return {'reason': '의상은 상품명__아바타, 기믹은 기믹__상품명__아바타로 지정하세요.', 'inspect_contents': True}
 
     category = str(p['cat']) if p else ('8' if manual or gimmick_tags else '2')
     addon = category == '2' and signal
