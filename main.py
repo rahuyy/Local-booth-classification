@@ -73,7 +73,7 @@ def run_job(events, folder, action, online, editor=""):
             title = "파일 열기 연결 완료" if connect else "연결 해제 완료"
             report = ("ZIP은 Windows 기본 앱으로 열립니다.\nUnity 패키지 열기  ·  "
                       + (editor or "Windows 기본 앱") + "\n" if connect else "")
-            report += "이 옷장을 다시 열거나 F5로 새로고침하세요."
+            report += ("‘옷장 열기’를 눌러 바로 열기 모드를 시작하세요." if connect else "옷장을 새로고침하세요.")
         else:
             raise ValueError("작업을 확인해 주세요.")
         events.put(("done", title, report, root))
@@ -302,7 +302,10 @@ class Window:
             if (root != self.folder or target.resolve(strict=True) != target
                     or not (target.is_dir() if inbox else target.is_file())):
                 raise ValueError("옷장 경로가 바뀌었습니다. 폴더를 다시 선택해 주세요.")
-            os.startfile(str(target))
+            if not inbox and target.name == intake.APP:
+                intake.file_links.open_catalog(root, target.name)
+            else:
+                os.startfile(str(target))
         except (OSError, ValueError, RuntimeError) as exc:
             messagebox.showerror("열 수 없습니다", str(exc), parent=self.win)
 

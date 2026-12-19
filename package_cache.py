@@ -150,6 +150,8 @@ def _pick(names):
     win = tk.Tk()
     win.title("BOOTH 옷장 · Unity 패키지 선택")
     win.geometry("650x340")
+    win.attributes("-topmost", True)
+    win.after(1500, lambda: win.attributes("-topmost", False))
     ttk.Label(win, text="Unity에서 열 패키지를 선택하세요.").pack(anchor="w", padx=16, pady=12)
     box = tk.Listbox(win, font=("Malgun Gothic", 10), activestyle="none")
     box.pack(fill="both", expand=True, padx=16)

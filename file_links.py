@@ -11,7 +11,7 @@ import uuid
 from open_file import folder, local, require, serial
 
 SOURCE = Path(__file__).resolve().parent
-FILES = ("members.py", "package_cache.py", "open_file.py")
+FILES = ("members.py", "package_cache.py", "open_file.py", "quick_open.py")
 
 
 def _place(root, app):
@@ -160,3 +160,15 @@ def disconnect(root, app):
     for suffix in (r"\shell\open\command", r"\shell\open", r"\shell", ""):
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER, base + suffix)
 
+
+def open_catalog(root, app):
+    """Use the installed local session only after an explicit file-link setup."""
+    if not active(root, app):
+        os.startfile(str(root / app))
+        return
+    import subprocess
+    home, _ = _place(root, app)
+    python = Path(sys.executable).with_name("pythonw.exe")
+    local(python)
+    subprocess.Popen([str(python), "-I", "-S", "-B", "-X", "utf8",
+                      str(home / "quick_open.py")], cwd=str(home))

@@ -126,6 +126,11 @@ main{padding:14px}.heading{gap:9px}.heading>.row{gap:6px}.count{display:none}.he
 .entry .packageChoices summary{font-weight:600}
 @media(max-width:540px){.entry .launch,.entry .packageLink{align-items:flex-start;flex-direction:column;gap:6px}.entry .launchLabel{padding:6px 10px}}
 
+#files .openFeedback{display:flex;align-items:flex-start;gap:10px;margin:9px 0 5px;padding:11px 12px;background:#f1eeff;border-radius:10px;color:#433574;font-size:13px;line-height:1.6}
+#files .openFeedback p{margin:3px 0 6px;color:#565675;font-size:12px}
+#files .openRetry{display:inline-block;color:var(--accent);font-weight:650;text-underline-offset:3px}
+#files .openFeedback button{flex:none;padding:4px;color:#5d5580}
+#files .openRetry:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style></head>
 <body>
 <header><div class="brand"><span class="logo" data-svg="hanger"></span>BOOTH 옷장</div>
@@ -412,13 +417,54 @@ function packageLinks(p,f,i,list){
  return links.length===1?rows:'<details class="packageChoices"><summary>ZIP 안의 패키지 · '+links.length+'개</summary>'+rows+'</details>';
 }
 
+function sessionOpen(){
+ if(location.protocol!=='file:'||!openFiles)return null;
+ const m=/^#closet=([1-9][0-9]{3,4})[.]([a-f0-9]{48})$/.exec(location.hash);
+ return m&&Number(m[1])>=1024&&Number(m[1])<=65535?m:null
+}
+if(sessionOpen())document.title+=' · 바로 열기';
+function sendSelection(link){
+ const m=sessionOpen();
+ if(!m)return false;
+ const begin=openFiles.scheme+'://open/'+openFiles.ticket+'/';
+ const href=link.getAttribute('href')||'';
+ const selected=href.slice(begin.length);
+ if(!href.startsWith(begin)||!/^[A-Za-z0-9_-]{1,80}[/][0-9]{1,6}[/](file|[0-9]{1,5})$/.test(selected))return false;
+ const url='http://127.0.0.1:'+m[1]+'/open#'+m[2]+'/'+selected;
+ window.open(url,'_blank','popup,width=420,height=225,noopener,noreferrer');
+ return true
+}
+function showOpenFeedback(e){
+ const list=e.currentTarget;
+ if(e.target.closest('[data-close-feedback]')){
+   list.querySelector('.openFeedback')?.remove();
+   return
+ }
+ const link=e.target.closest('a.launch,a.packageLink,a.openRetry');
+ if(!link||e.defaultPrevented)return;
+ const row=link.closest('.openFeedback')?.previousElementSibling||link.closest('.row')||link;
+ list.querySelector('.openFeedback')?.remove();
+ const note=document.createElement('div');
+ note.className='openFeedback';
+ const direct=sendSelection(link);
+ if(direct)e.preventDefault();
+ const lead=direct?'바로 열기 요청 중':'브라우저에서 확인을 요청하면 ‘Python 열기’를 누르세요.';
+ const detail=direct?'연결 창이 뜨지 않으면 팝업 차단을 확인하세요. 연결이 만료되면 옷장 바로가기나 실행 프로그램의 ‘옷장 열기’로 다시 여세요.':'반응이 없으면 옷장 바로가기나 실행 프로그램의 ‘옷장 열기’로 다시 여세요.';
+ note.innerHTML='<div class="grow"><div role="status"><b>'+lead+'</b>'+
+   '<p>'+detail+'</p></div>'+
+   '<a class="openRetry" rel="noreferrer">다시 시도 ↗</a></div>'+
+   '<button type="button" class="icon" data-close-feedback aria-label="파일 열기 안내 닫기">'+svg('x')+'</button>';
+ note.querySelector('.openRetry').setAttribute('href',link.getAttribute('href'));
+ row.after(note);
+ requestAnimationFrame(()=>{if(note.isConnected)note.scrollIntoView({block:'nearest'})})
+}
 function openItem(id){
  curr=library.find(p=>p.id===id);let p=curr;
  let visual=photoDetails(p);let d=dialog('detail',cats[p.cat]+'  /  제품 정보','<div class="row">'+art(p,true)+'<div class="grow"><h2>'+html(p.name)+'</h2><p class="meta">'+p.files.length+'개 항목 · '+size(p.total)+(active(p)?' · 직접 편집':'')+'</p></div>'+heart(p)+'</div>'+visual.out+'<p>'+html(p.desc)+'</p>'+pills(p,true)+
  '<div class="row spread wrap" style="margin-top:18px"><button id="edit">'+svg('pen')+'분류·설명 편집</button><button id="same" class="flat">'+svg('search')+'비슷한 제품 찾기</button></div>'+
  (locationOf(p)?'<div class="row folderpath"><code class="grow">'+html(locationOf(p))+'</code><button id="copyFolder">'+svg('copy')+'폴더 경로 복사</button></div>':'<p class="hint">제품 추가 때 폴더 경로를 기록하지 않았습니다.</p>')+
  '<h3>아바타'+(p.avs.length?' · '+p.avs.length+'종':' 미확인')+'</h3><div class="avtags" id="variants"></div><p class="hint">'+(p.user?'직접 등록한 항목입니다.':'이름은 파일과 패키지 경로에서 찾은 단서입니다. 실제 호환 여부는 제작자 안내에서 확인하세요.')+'</p>'+
- '<div class="row spread" style="margin-top:19px"><h3 id="fileHead">구성 파일</h3><button class="flat" id="copyMany">'+svg('copy')+'목록 복사</button></div>'+(openFiles&&!p.user&&p.files.some((f,i)=>openURL(p,i))?'<p class="hint">파일 이름을 누르면 이 PC에서 열립니다. '+(openFiles.inside?'ZIP 안의 Unity 패키지는 선택한 파일만 꺼냅니다. ':'')+'Unity에서 가져올 항목을 확인하세요.</p>':'')+'<div class="files" id="files"></div>'+
+ '<div class="row spread" style="margin-top:19px"><h3 id="fileHead">구성 파일</h3><button class="flat" id="copyMany">'+svg('copy')+'목록 복사</button></div>'+(openFiles&&!p.user&&p.files.some((f,i)=>openURL(p,i))?'<p class="hint">'+(sessionOpen()?'바로 열기 모드 · 파일 이름을 누르면 연결 창이 잠깐 열립니다. ':'파일 이름을 누른 뒤 브라우저에 확인창이 뜨면 ‘Python 열기’를 선택하세요. ')+(openFiles.inside?'ZIP 안의 Unity 패키지는 선택한 파일만 꺼냅니다. ':'')+'Unity에서 가져올 항목을 확인하세요.</p>':'')+'<div class="files" id="files"></div>'+
  '<p class="hint">공용은 같은 제품의 재질이나 편집 자료입니다. 통합판은 하나의 배포본으로, 표시된 아바타 외의 파일도 포함할 수 있습니다.</p>');
  mountPics(p,visual.entries);let av=matchAv.find(a=>p.avs.includes(a))||'';
  function paintFiles(){
@@ -438,6 +484,7 @@ function openItem(id){
  }
  paintFiles();
  $('variants').onclick=e=>{let b=e.target.closest('[data-av]');if(b){av=b.dataset.av;paintFiles()}};
+ $('files').addEventListener('click',showOpenFeedback);
  $('files').onclick=e=>{let b=e.target.closest('[data-copy]');if(b)copyText(filePath(p,p.files[+b.dataset.copy]))};
  if($('copyFolder'))$('copyFolder').onclick=()=>copyText(locationOf(p));
  $('edit').onclick=()=>editor(p);
